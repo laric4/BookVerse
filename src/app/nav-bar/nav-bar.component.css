@@ -256,8 +256,8 @@
   flex-direction: column;
 }
 
-.me-menu a,
-.me-menu button {
+.me-menu > a,
+.me-menu > button {
   display: block;
   width: 100%;
   padding: 0.55rem 0.75rem;
@@ -275,14 +275,14 @@
   cursor: pointer;
 }
 
-.me-menu a:hover,
-.me-menu button:hover,
-.me-menu a:focus-visible,
-.me-menu button:focus-visible {
+.me-menu > a:hover,
+.me-menu > button:hover,
+.me-menu > a:focus-visible,
+.me-menu > button:focus-visible {
   background: var(--surface-3);
 }
 
-.me-menu button {
+.me-menu .sign-out {
   margin-top: 0.25rem;
   border-top: 1px solid var(--border);
   border-radius: 0 0 5px 5px;
@@ -299,4 +299,14 @@
     margin: 0.25rem 0 0.5rem 2.6rem;
     box-shadow: none;
   }
+}
+
+.me-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text);
 }

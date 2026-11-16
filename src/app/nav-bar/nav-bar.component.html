@@ -32,7 +32,8 @@
       <form class="quick-search" role="search" (submit)="search($event, q)">
         <input #q type="search" [placeholder]="'nav.searchPlaceholder' | t" [attr.aria-label]="'nav.searchPlaceholder' | t" />
       </form>
-      <div class="lang" role="group" [attr.aria-label]="'nav.language' | t">
+      <!-- Sem conta, o idioma fica no menu; com conta, vai para o menu da foto -->
+      <div class="lang" *ngIf="!(cloud.user$ | async)" role="group" [attr.aria-label]="'nav.language' | t">
         <button
           *ngFor="let l of langs"
           type="button"
@@ -83,7 +84,23 @@
           <a role="menuitem" routerLink="/perfil" (click)="closeMenus()">{{ 'nav.myProfile' | t }}</a>
           <a role="menuitem" routerLink="/perfil" [queryParams]="{ editar: 1 }" (click)="closeMenus()">✎ {{ 'nav.editProfile' | t }}</a>
           <a role="menuitem" routerLink="/perfil" [queryParams]="{ config: 1 }" (click)="closeMenus()">⚙ {{ 'nav.settings' | t }}</a>
-          <button role="menuitem" type="button" (click)="signOut()">{{ 'nav.signOut' | t }}</button>
+          <div class="me-lang">
+            <span>🌐 {{ 'nav.language' | t }}</span>
+            <div class="lang" role="group" [attr.aria-label]="'nav.language' | t">
+              <button
+                *ngFor="let l of langs"
+                type="button"
+                [class.active]="i18n.lang === l.code"
+                [attr.aria-pressed]="i18n.lang === l.code"
+                [attr.lang]="l.code"
+                [title]="l.name"
+                (click)="setLang(l.code)"
+              >
+                {{ l.label }}
+              </button>
+            </div>
+          </div>
+          <button role="menuitem" type="button" class="sign-out" (click)="signOut()">{{ 'nav.signOut' | t }}</button>
         </div>
       </div>
     </nav>
