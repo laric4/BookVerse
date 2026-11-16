@@ -20,6 +20,9 @@ create table if not exists public.profiles (
 alter table public.profiles add column if not exists accent text
   check (accent is null or accent ~ '^#[0-9a-fA-F]{6}$');
 
+-- Nome em letra cursiva no perfil (a pessoa pode desligar)
+alter table public.profiles add column if not exists plain_name boolean not null default false;
+
 -- Nome de usuário (@): único, minúsculo, 3 a 20 letras/números/_/. — é por ele que os amigos te acham
 alter table public.profiles add column if not exists username text;
 alter table public.profiles drop constraint if exists profiles_username_format;

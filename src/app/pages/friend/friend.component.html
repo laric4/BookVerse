@@ -16,7 +16,7 @@
         <ng-template #noPhoto>{{ initials(p.name) }}</ng-template>
       </span>
       <div class="who">
-        <h1>{{ p.name }}</h1>
+        <h1 [class.script-name]="!p.plainName">{{ p.name }}</h1>
         <p class="sub handle" *ngIf="p.username">@{{ p.username }}</p>
         <p class="bio" *ngIf="p.bio">{{ p.bio }}</p>
         <p class="sub" *ngIf="mode === 'preview'">{{ 'friend.sharedOn' | t: { date: sharedAt(p) } }}</p>
@@ -24,13 +24,16 @@
       <div class="follow">
         <p class="sub" *ngIf="vm.isMe">{{ 'friend.isMe' | t }}</p>
         <ng-container *ngIf="!vm.isMe">
-          <button *ngIf="!vm.following" type="button" class="btn btn-primary" (click)="follow(p)">{{ 'friend.follow' | t }}</button>
+          <button *ngIf="!vm.following" type="button" class="btn-follow" (click)="follow(p)">+ {{ 'friend.follow' | t }}</button>
           <ng-container *ngIf="vm.following">
-            <span class="following">{{ 'friend.followingTag' | t }}</span>
+            <!-- "Seguindo"; ao passar o mouse vira "Deixar de seguir" -->
+            <button type="button" class="btn-follow is-following" (click)="unfollow(p)" [attr.aria-label]="'friend.unfollow' | t">
+              <span class="idle">{{ 'friend.followingTag' | t }}</span>
+              <span class="hover" aria-hidden="true">{{ 'friend.unfollow' | t }}</span>
+            </button>
             <button type="button" class="btn btn-sm" *ngIf="preview" (click)="follow(p)" [title]="'friend.updateHint' | t">
               {{ 'friend.update' | t }}
             </button>
-            <button type="button" class="link unfollow" (click)="unfollow(p)">{{ 'friend.unfollow' | t }}</button>
           </ng-container>
         </ng-container>
       </div>

@@ -116,7 +116,7 @@ export class ProfileComponent {
     void this.cloud.signOut();
   }
 
-  async saveProfile(name: string, bio: string, username: string): Promise<void> {
+  async saveProfile(name: string, bio: string, username: string, plainName: boolean): Promise<void> {
     this.saving = true;
     this.saveError = '';
     try {
@@ -126,7 +126,7 @@ export class ProfileComponent {
         this.saveError = error;
         return;
       }
-      this.profile.update({ name: name.trim(), bio: bio.trim() });
+      this.profile.update({ name: name.trim(), bio: bio.trim(), plainName });
       this.closeEditor();
     } finally {
       this.saving = false;

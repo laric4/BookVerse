@@ -21,6 +21,7 @@ interface ProfileRow {
   username?: string | null;
   /** Cor do perfil (#rrggbb); coluna adicionada depois, pode não existir em bancos antigos */
   accent?: string | null;
+  plain_name?: boolean;
   updated_at: string;
 }
 
@@ -205,7 +206,8 @@ export class SupabaseService {
   async fetchProfiles(ids: string[]): Promise<SharedProfile[]> {
     if (!ids.length) return [];
     const [profiles, entries] = await Promise.all([
-      this.db.from('profiles').select('id, name, username, bio, avatar_url, banner_url, accent, updated_at').in('id', ids),
+      // "*" para não quebrar se o banco ainda não tiver alguma coluna nova
+      this.db.from('profiles').select('*').in('id', ids),
       this.db
         .from('entries')
         .select('user_id, book, status, rating, liked, spice, review, date_read, updated_at')
@@ -216,7 +218,7 @@ export class SupabaseService {
     if (profiles.error) throw profiles.error;
     if (entries.error) throw entries.error;
     const rows = entries.data as Pick<EntryRow, 'user_id' | 'book' | 'status' | 'rating' | 'liked' | 'spice' | 'review' | 'date_read' | 'updated_at'>[];
-    return (profiles.data as Pick<ProfileRow, 'id' | 'name' | 'username' | 'bio' | 'avatar_url' | 'banner_url' | 'accent' | 'updated_at'>[]).map((p) => ({
+    return (profiles.data as ProfileRow[]).map((p) => ({
       id: p.id,
       name: p.name || (p.username ? '@' + p.username : 'Leitor anônimo'),
       username: p.username ?? undefined,
@@ -224,6 +226,7 @@ export class SupabaseService {
       avatar: p.avatar_url ?? undefined,
       banner: p.banner_url ?? undefined,
       accent: p.accent ?? undefined,
+      plainName: !!p.plain_name,
       sharedAt: iso(p.updated_at),
       entries: rows
         .filter((r) => r.user_id === p.id)
@@ -352,11 +355,12 @@ export class SupabaseService {
     if (!p.avatar || p.avatar.startsWith('http')) row.avatar_url = p.avatar ?? null;
     if (!p.banner || p.banner.startsWith('http')) row.banner_url = p.banner ?? null;
     row.accent = p.accent ?? null;
-    // Se o banco ainda não tem a coluna "accent" (schema.sql antigo), salva o resto mesmo assim
+    row.plain_name = !!p.plainName;
+    // Se o banco ainda não tem as colunas novas (schema.sql antigo), salva o resto mesmo assim
     const save = async () => {
       const res = await this.db.from('profiles').upsert(row);
-      if (res.error && /accent/i.test(res.error.message)) {
-        const { accent: _ignored, ...rest } = row;
+      if (res.error && /accent|plain_name/i.test(res.error.message)) {
+        const { accent: _a, plain_name: _p, ...rest } = row;
         return this.db.from('profiles').upsert(rest);
       }
       return res;

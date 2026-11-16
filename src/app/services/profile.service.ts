@@ -30,8 +30,10 @@ export class ProfileService {
     return this.state.value;
   }
 
-  update(patch: Partial<Pick<Profile, 'name' | 'bio'>>): void {
-    this.commit({ ...this.state.value, ...patch });
+  update(patch: Partial<Pick<Profile, 'name' | 'bio' | 'plainName'>>): void {
+    const next = { ...this.state.value, ...patch };
+    if (!next.plainName) delete next.plainName;
+    this.commit(next);
   }
 
   /**
@@ -113,6 +115,7 @@ export class ProfileService {
     if (isImage(data['avatar'])) p.avatar = data['avatar'];
     if (isImage(data['banner'])) p.banner = data['banner'];
     if (isColor(data['accent'])) p.accent = data['accent'];
+    if (data['plainName'] === true) p.plainName = true;
     if (typeof data['username'] === 'string' && USERNAME_PATTERN.test(data['username'])) p.username = data['username'];
     if (Array.isArray(data['favorites'])) p.favorites = data['favorites'].filter(isBook).slice(0, MAX_FAVORITES);
     this.commit(p);

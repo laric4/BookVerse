@@ -570,3 +570,25 @@ section + section {
   border-color: var(--accent-soft);
   background: var(--surface-3);
 }
+
+.plain-name {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.5rem !important;
+  cursor: pointer;
+}
+
+.check input {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+.cursive-sample {
+  font-size: 1.4rem;
+  margin-left: 0.25rem;
+}
