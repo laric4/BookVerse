@@ -15,9 +15,10 @@ interface SynopsisView {
  * então em português ela é traduzida automaticamente, com opção de ver o original.
  */
 @Component({
-  selector: 'app-synopsis',
-  templateUrl: './synopsis.component.html',
-  styleUrls: ['./synopsis.component.css'],
+    selector: 'app-synopsis',
+    templateUrl: './synopsis.component.html',
+    styleUrls: ['./synopsis.component.css'],
+    standalone: false
 })
 export class SynopsisComponent implements OnChanges {
   @Input({ required: true }) text = '';

@@ -32,9 +32,10 @@ const EMPTY_STATS = { read: 0, thisYear: 0, reviews: 0, liked: 0 };
  *  - /amigos/:id      → amigo já seguido, salvo localmente
  */
 @Component({
-  selector: 'app-friend',
-  templateUrl: './friend.component.html',
-  styleUrls: ['./friend.component.css'],
+    selector: 'app-friend',
+    templateUrl: './friend.component.html',
+    styleUrls: ['./friend.component.css'],
+    standalone: false
 })
 export class FriendComponent {
   readonly initials = initials;

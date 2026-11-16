@@ -11,9 +11,10 @@ interface Pace {
 }
 
 @Component({
-  selector: 'app-reading-goal',
-  templateUrl: './reading-goal.component.html',
-  styleUrls: ['./reading-goal.component.css'],
+    selector: 'app-reading-goal',
+    templateUrl: './reading-goal.component.html',
+    styleUrls: ['./reading-goal.component.css'],
+    standalone: false
 })
 export class ReadingGoalComponent {
   readonly year = new Date().getFullYear();

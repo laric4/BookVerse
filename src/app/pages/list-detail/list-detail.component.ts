@@ -11,9 +11,10 @@ import { ListsService } from '../../services/lists.service';
 import { OpenLibraryService } from '../../services/open-library.service';
 
 @Component({
-  selector: 'app-list-detail',
-  templateUrl: './list-detail.component.html',
-  styleUrls: ['./list-detail.component.css'],
+    selector: 'app-list-detail',
+    templateUrl: './list-detail.component.html',
+    styleUrls: ['./list-detail.component.css'],
+    standalone: false
 })
 export class ListDetailComponent {
   editing = false;

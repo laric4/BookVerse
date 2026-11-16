@@ -27,9 +27,10 @@ interface ViewModel {
 }
 
 @Component({
-  selector: 'app-book-detail',
-  templateUrl: './book-detail.component.html',
-  styleUrls: ['./book-detail.component.css'],
+    selector: 'app-book-detail',
+    templateUrl: './book-detail.component.html',
+    styleUrls: ['./book-detail.component.css'],
+    standalone: false
 })
 export class BookDetailComponent {
   readonly statuses: ReadingStatus[] = ['quero-ler', 'lendo', 'lido'];

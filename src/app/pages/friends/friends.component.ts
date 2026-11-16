@@ -9,9 +9,10 @@ import { SocialService } from '../../services/social.service';
 import { SupabaseService } from '../../services/supabase.service';
 
 @Component({
-  selector: 'app-friends',
-  templateUrl: './friends.component.html',
-  styleUrls: ['./friends.component.css'],
+    selector: 'app-friends',
+    templateUrl: './friends.component.html',
+    styleUrls: ['./friends.component.css'],
+    standalone: false
 })
 export class FriendsComponent {
   readonly initials = initials;

@@ -8,9 +8,10 @@ import { SupabaseService } from '../services/supabase.service';
 import { ThemeService } from '../services/theme.service';
 
 @Component({
-  selector: 'app-nav-bar',
-  templateUrl: './nav-bar.component.html',
-  styleUrls: ['./nav-bar.component.css'],
+    selector: 'app-nav-bar',
+    templateUrl: './nav-bar.component.html',
+    styleUrls: ['./nav-bar.component.css'],
+    standalone: false
 })
 export class NavBarComponent {
   menuOpen = false;

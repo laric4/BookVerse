@@ -6,9 +6,10 @@ import { SocialService } from '../../services/social.service';
 
 /** Uma atividade de amigo: "Ana leu Dom Casmurro ★★★★ 🌶️🌶️" + resenha + curtir. */
 @Component({
-  selector: 'app-review-card',
-  templateUrl: './review-card.component.html',
-  styleUrls: ['./review-card.component.css'],
+    selector: 'app-review-card',
+    templateUrl: './review-card.component.html',
+    styleUrls: ['./review-card.component.css'],
+    standalone: false
 })
 export class ReviewCardComponent {
   @Input({ required: true }) item!: FeedItem;

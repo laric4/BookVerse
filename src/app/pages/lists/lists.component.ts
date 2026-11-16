@@ -5,9 +5,10 @@ import { BookList } from '../../models/list.model';
 import { ListsService } from '../../services/lists.service';
 
 @Component({
-  selector: 'app-lists',
-  templateUrl: './lists.component.html',
-  styleUrls: ['./lists.component.css'],
+    selector: 'app-lists',
+    templateUrl: './lists.component.html',
+    styleUrls: ['./lists.component.css'],
+    standalone: false
 })
 export class ListsComponent {
   readonly lists$ = this.lists.lists$;

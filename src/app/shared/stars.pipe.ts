@@ -1,7 +1,10 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 /** 3.5 -> "★★★½" */
-@Pipe({ name: 'stars' })
+@Pipe({
+    name: 'stars',
+    standalone: false
+})
 export class StarsPipe implements PipeTransform {
   transform(rating: number | null | undefined): string {
     if (!rating) return '';
@@ -11,7 +14,10 @@ export class StarsPipe implements PipeTransform {
 }
 
 /** 3 -> "🌶️🌶️🌶️" */
-@Pipe({ name: 'spice' })
+@Pipe({
+    name: 'spice',
+    standalone: false
+})
 export class SpicePipe implements PipeTransform {
   transform(level: number | null | undefined): string {
     return level ? '🌶️'.repeat(Math.min(5, level)) : '';

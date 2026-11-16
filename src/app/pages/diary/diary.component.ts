@@ -11,9 +11,10 @@ interface DiaryMonth {
 }
 
 @Component({
-  selector: 'app-diary',
-  templateUrl: './diary.component.html',
-  styleUrls: ['./diary.component.css'],
+    selector: 'app-diary',
+    templateUrl: './diary.component.html',
+    styleUrls: ['./diary.component.css'],
+    standalone: false
 })
 export class DiaryComponent {
   readonly coverUrl = coverUrl;
