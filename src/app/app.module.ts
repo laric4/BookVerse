@@ -1,4 +1,4 @@
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
@@ -28,34 +28,30 @@ import { SynopsisComponent } from './shared/synopsis/synopsis.component';
 import { BookTitlePipe } from './shared/book-title.pipe';
 import { SpicePipe, StarsPipe } from './shared/stars.pipe';
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    NavBarComponent,
-    HomeComponent,
-    SearchComponent,
-    BookDetailComponent,
-    ShelfComponent,
-    DiaryComponent,
-    ListsComponent,
-    ListDetailComponent,
-    FriendsComponent,
-    FriendComponent,
-    ProfileComponent,
-    AuthComponent,
-    BookCardComponent,
-    StarRatingComponent,
-    ReadingGoalComponent,
-    ReviewCardComponent,
-    SynopsisComponent,
-    StarsPipe,
-    SpicePipe,
-    BookTitlePipe,
-    TranslatePipe,
-    PluralPipe,
-  ],
-  imports: [BrowserModule, HttpClientModule, ReactiveFormsModule, AppRoutingModule],
-  providers: [{ provide: TitleStrategy, useClass: I18nTitleStrategy }],
-  bootstrap: [AppComponent],
-})
+@NgModule({ declarations: [
+        AppComponent,
+        NavBarComponent,
+        HomeComponent,
+        SearchComponent,
+        BookDetailComponent,
+        ShelfComponent,
+        DiaryComponent,
+        ListsComponent,
+        ListDetailComponent,
+        FriendsComponent,
+        FriendComponent,
+        ProfileComponent,
+        AuthComponent,
+        BookCardComponent,
+        StarRatingComponent,
+        ReadingGoalComponent,
+        ReviewCardComponent,
+        SynopsisComponent,
+        StarsPipe,
+        SpicePipe,
+        BookTitlePipe,
+        TranslatePipe,
+        PluralPipe,
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule, ReactiveFormsModule, AppRoutingModule], providers: [{ provide: TitleStrategy, useClass: I18nTitleStrategy }, provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule {}
