@@ -101,6 +101,12 @@
       <div><dt>{{ 'profile.thisYear' | t }}</dt><dd>{{ vm.stats.thisYear }}</dd></div>
       <div><dt>{{ 'profile.reviews' | t }}</dt><dd>{{ vm.stats.reviews }}</dd></div>
     </dl>
+
+    <nav class="shortcuts" [attr.aria-label]="'profile.shortcuts' | t">
+      <a routerLink="/estante">📚 {{ 'nav.shelf' | t }}</a>
+      <a routerLink="/diario">📖 {{ 'nav.diary' | t }}</a>
+      <a routerLink="/listas">🗂 {{ 'nav.lists' | t }}</a>
+    </nav>
   </section>
 
   <section class="favorites" *ngIf="libraryMap$ | async as entries">
