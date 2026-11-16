@@ -546,3 +546,27 @@ section + section {
 .error-inline {
   font-size: 0.85rem;
 }
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.shortcuts a {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  color: var(--text);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.shortcuts a:hover,
+.shortcuts a:focus-visible {
+  border-color: var(--accent-soft);
+  background: var(--surface-3);
+}

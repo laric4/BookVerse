@@ -246,7 +246,7 @@
   z-index: 60;
   top: calc(100% + 0.5rem);
   right: 0;
-  min-width: 12rem;
+  min-width: 14rem;
   padding: 0.35rem;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -309,4 +309,18 @@
   padding: 0.45rem 0.75rem;
   font-size: 0.85rem;
   color: var(--text);
+}
+
+.me-lang-label {
+  white-space: nowrap;
+}
+
+.me-lang .lang {
+  flex: none;
+}
+
+.me-sep {
+  margin: 0.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
 }

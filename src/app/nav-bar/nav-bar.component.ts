@@ -25,11 +25,9 @@ export class NavBarComponent {
   readonly links = [
     { path: '/', label: 'nav.home', exact: true },
     { path: '/feed', label: 'nav.feed', exact: false },
-    { path: '/buscar', label: 'nav.search', exact: false },
     { path: '/estante', label: 'nav.shelf', exact: false },
-    { path: '/diario', label: 'nav.diary', exact: false },
-    { path: '/listas', label: 'nav.lists', exact: false },
     { path: '/amigos', label: 'nav.friends', exact: false },
+    // Buscar fica no campo de pesquisa; Diário e Listas ficam no menu da foto e no perfil
   ];
 
   readonly langs: { code: Lang; label: string; name: string }[] = [
