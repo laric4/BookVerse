@@ -40,10 +40,26 @@ function toBook(doc: SearchDoc): Book {
   };
 }
 
-/** Remove o bloco de links/fontes que a Open Library costuma anexar às sinopses. */
-function cleanDescription(raw: WorkResponse['description']): string {
+/** Linhas de propaganda que às vezes são coladas nas sinopses da Open Library (sites de "leia/baixe grátis"). */
+const SPAM_LINE =
+  /(leia|ler|baixe|baixar|read|download|watch|assista)\b[^\n]{0,40}\b(online|gr[aá]tis|free|pdf|epub|aqui|here)|▶|►|https?:\/\/(?!openlibrary\.org|archive\.org|[a-z]{2}\.wikipedia\.org)/i;
+
+/**
+ * Limpa a sinopse: tira o bloco de links/fontes do fim, propagandas com links externos,
+ * títulos markdown (###) e deixa só o texto dos links [texto](url).
+ */
+export function cleanDescription(raw: { value: string } | string | undefined): string {
   const text = typeof raw === 'string' ? raw : raw?.value ?? '';
-  return text.split(/\n-{3,}/)[0].replace(/\[([^\]]+)\]\[\d+\]/g, '$1').trim();
+  return text
+    .split(/\n-{3,}/)[0]
+    .split('\n')
+    .filter((line) => !SPAM_LINE.test(line))
+    .join('\n')
+    .replace(/\[([^\]]+)\]\[\d+\]/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 @Injectable({ providedIn: 'root' })

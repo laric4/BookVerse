@@ -324,3 +324,13 @@ blockquote {
     margin: 0 auto;
   }
 }
+
+.date-hint {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.date-hint .link {
+  font-size: inherit;
+}
