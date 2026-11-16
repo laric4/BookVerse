@@ -1,33 +1,129 @@
 .nav {
-  width: 100%;
-  height: 6rem;
-  background-color: #244351;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 2rem;
-  border-bottom: 0.5rem solid #000305;
-}
-.img{
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  & p {
-    font-size: 3rem;
-    font-weight: bold;
-  }
-}
-img{
-  max-width: 7vw;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(26, 10, 15, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
 }
 
-.info {
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+  height: 4rem;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-  & a {
-    text-transform: uppercase;
-    font-weight: 700;
-    font-size: 1.4rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.menu a {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.menu a:hover,
+.menu a.active {
+  color: var(--text);
+}
+
+.quick-search input {
+  width: 11rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.lang {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lang button {
+  padding: 0.3rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang button:hover {
+  color: var(--text);
+}
+
+.lang button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+@media (max-width: 1060px) {
+  .menu-toggle {
+    display: block;
+  }
+
+  .menu {
+    display: none;
+    position: absolute;
+    top: 4rem;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.5rem 1rem 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .menu.open {
+    display: flex;
+  }
+
+  .menu a {
+    padding: 0.75rem 0;
+  }
+
+  .quick-search input {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .lang {
+    align-self: flex-start;
+    margin-top: 0.75rem;
   }
 }

@@ -1,0 +1,71 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <h1 class="page-title">{{ 'shelf.title' | t }}</h1>
+
+  <dl class="stats">
+    <div>
+      <dt>{{ 'shelf.read' | t }}</dt>
+      <dd>{{ vm.stats.read }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'shelf.thisYear' | t }}</dt>
+      <dd>{{ vm.stats.thisYear }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'shelf.pages' | t }}</dt>
+      <dd>{{ i18n.number(vm.stats.pages) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'shelf.avg' | t }}</dt>
+      <dd>{{ vm.stats.average ? i18n.number(vm.stats.average, 1) : '—' }}</dd>
+    </div>
+  </dl>
+
+  <app-reading-goal></app-reading-goal>
+
+  <div class="toolbar">
+    <nav class="tabs" [attr.aria-label]="'shelf.filter' | t">
+      <a
+        *ngFor="let tab of tabs"
+        [routerLink]="[]"
+        [queryParams]="{ aba: tab.key }"
+        [class.active]="vm.tab.key === tab.key"
+        [attr.aria-current]="vm.tab.key === tab.key ? 'page' : null"
+      >
+        {{ 'tab.' + tab.key | t }} <span class="count">{{ vm.counts[tab.key] }}</span>
+      </a>
+    </nav>
+
+    <label class="sort">
+      {{ 'shelf.sortBy' | t }}
+      <select [value]="vm.sort" (change)="setSort($any($event.target).value)">
+        <option *ngFor="let k of sortKeys" [value]="k" [selected]="k === vm.sort">{{ 'sort.' + k | t }}</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="grid" *ngIf="vm.items.length; else empty">
+    <app-book-card *ngFor="let e of vm.items" [book]="e.book" [entry]="e"></app-book-card>
+  </div>
+
+  <ng-template #empty>
+    <div class="empty">
+      <p>{{ 'empty.' + vm.tab.key | t }}</p>
+      <a class="btn btn-primary" routerLink="/buscar">{{ 'common.searchBooks' | t }}</a>
+    </div>
+  </ng-template>
+
+  <section class="backup">
+    <h2>{{ 'backup.title' | t }}</h2>
+    <p>{{ 'backup.text' | t }}</p>
+    <div class="backup-actions">
+      <button type="button" class="btn btn-sm" (click)="exportBackup()">{{ 'backup.export' | t }}</button>
+      <label class="btn btn-sm">
+        {{ 'backup.import' | t }}
+        <input #file type="file" accept="application/json,.json" class="visually-hidden" (change)="importBackup(file)" />
+      </label>
+      <span role="status" class="import-msg" [class.error]="importMessage?.error">
+        <ng-container *ngIf="importMessage as m">{{ m.key | t: m.params }}</ng-container>
+      </span>
+    </div>
+  </section>
+</ng-container>

@@ -1,0 +1,44 @@
+<div class="title-row">
+  <h1 class="page-title">{{ 'lists.title' | t }}</h1>
+  <button *ngIf="!creating" type="button" class="btn btn-primary" (click)="creating = true">{{ 'lists.new' | t }}</button>
+</div>
+
+<form *ngIf="creating" class="create" (submit)="$event.preventDefault(); create(name.value, desc.value, ranked.checked)">
+  <label>
+    {{ 'lists.name' | t }}
+    <input #name required maxlength="80" [placeholder]="'lists.namePlaceholder' | t" autofocus />
+  </label>
+  <label>
+    {{ 'lists.description' | t }} <span class="optional">{{ 'lists.optional' | t }}</span>
+    <textarea #desc rows="2" maxlength="500"></textarea>
+  </label>
+  <label class="check">
+    <input #ranked type="checkbox" />
+    {{ 'lists.ranked' | t }}
+  </label>
+  <div class="actions">
+    <button class="btn btn-primary btn-sm" type="submit">{{ 'lists.create' | t }}</button>
+    <button class="btn btn-sm" type="button" (click)="creating = false">{{ 'common.cancel' | t }}</button>
+  </div>
+</form>
+
+<ng-container *ngIf="lists$ | async as lists">
+  <div class="empty" *ngIf="!lists.length && !creating">
+    <p>{{ 'lists.empty' | t }}</p>
+  </div>
+
+  <div class="list-grid">
+    <a class="list-card" *ngFor="let l of lists" [routerLink]="['/listas', l.id]">
+      <div class="stack">
+        <div class="slot" *ngFor="let c of covers(l)">
+          <img *ngIf="c" [src]="c" alt="" loading="lazy" />
+        </div>
+      </div>
+      <h2>{{ l.name }}</h2>
+      <p class="sub">
+        {{ 'common.books' | tp: l.books.length }}<ng-container *ngIf="l.ranked"> · {{ 'lists.rankedTag' | t }}</ng-container>
+      </p>
+      <p class="desc" *ngIf="l.description">{{ l.description }}</p>
+    </a>
+  </div>
+</ng-container>

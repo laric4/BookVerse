@@ -1,11 +1,12 @@
 <app-nav-bar></app-nav-bar>
-<div class="body">
-  <div class="content">
-    <img src="../assets/ablbublbublbu.svg" alt="retangulo">
 
- </div>
-  <div class="content">
-  <img src="../assets/ahahahahaa.svg" alt="verde">
-</div>
-</div>
-<div class="hr"></div>
+<main class="page">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="footer">
+  <p>
+    {{ 'footer.text' | t }}
+    <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.
+  </p>
+</footer>

@@ -1,0 +1,58 @@
+<section class="hero">
+  <h1>
+    {{ 'home.hero1' | t }}<br />
+    {{ 'home.hero2' | t }}<br />
+    {{ 'home.hero3' | t }}
+  </h1>
+  <p class="lead">{{ 'home.lead' | t }}</p>
+  <div class="actions">
+    <a class="btn btn-primary" routerLink="/buscar">{{ 'home.findBook' | t }}</a>
+    <a class="btn" routerLink="/estante">{{ 'home.seeShelf' | t }}</a>
+  </div>
+</section>
+
+<app-reading-goal></app-reading-goal>
+
+<ng-container *ngIf="libraryMap$ | async as entries">
+  <section *ngIf="friendsFeed$ | async as feed">
+    <ng-container *ngIf="feed.length">
+      <div class="section-head">
+        <h2>{{ 'home.friendsNews' | t }}</h2>
+        <a routerLink="/amigos">{{ 'common.seeAll' | t }}</a>
+      </div>
+      <app-review-card *ngFor="let item of feed" [item]="item"></app-review-card>
+    </ng-container>
+  </section>
+
+  <section *ngIf="recent$ | async as recent">
+    <div class="section-head" *ngIf="recent.length">
+      <h2>{{ 'home.recent' | t }}</h2>
+      <a routerLink="/estante">{{ 'common.seeAll' | t }}</a>
+    </div>
+    <div class="grid" *ngIf="recent.length">
+      <app-book-card *ngFor="let e of recent" [book]="e.book" [entry]="e"></app-book-card>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>{{ 'home.popular' | t }}</h2>
+      <a routerLink="/buscar">{{ 'nav.search' | t }}</a>
+    </div>
+
+    <ng-container *ngIf="trending$ | async as trending; else loading">
+      <p class="notice" *ngIf="trending.error">
+        {{ 'home.popularError' | t }} <a routerLink="/buscar">{{ 'home.trySearch' | t }}</a>
+      </p>
+      <div class="grid">
+        <app-book-card *ngFor="let b of trending.books" [book]="b" [entry]="entries[b.id]"></app-book-card>
+      </div>
+    </ng-container>
+  </section>
+</ng-container>
+
+<ng-template #loading>
+  <div class="grid" aria-busy="true" [attr.aria-label]="'common.loading' | t">
+    <div class="skeleton cover-skeleton" *ngFor="let _ of placeholders"></div>
+  </div>
+</ng-template>

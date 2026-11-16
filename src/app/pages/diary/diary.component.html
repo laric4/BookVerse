@@ -1,0 +1,32 @@
+<h1 class="page-title">{{ 'diary.title' | t }}</h1>
+
+<ng-container *ngIf="months$ | async as months">
+  <div class="empty" *ngIf="!months.length">
+    <p>{{ 'diary.empty' | t }}</p>
+    <a class="btn btn-primary" routerLink="/buscar">{{ 'diary.log' | t }}</a>
+  </div>
+
+  <section class="month" *ngFor="let m of months">
+    <h2>{{ monthLabel(m.key) }}</h2>
+    <ol>
+      <li *ngFor="let e of m.entries">
+        <span class="day">{{ day(e) }}</span>
+        <a class="thumb" [routerLink]="['/livro', e.book.id]">
+          <img *ngIf="coverUrl(e.book, 'S') as src" [src]="src" alt="" loading="lazy" />
+        </a>
+        <div class="book">
+          <a class="title" [routerLink]="['/livro', e.book.id]">{{ e.book.title }}</a>
+          <span class="author">{{ e.book.authors[0] }}<ng-container *ngIf="e.book.year"> · {{ e.book.year }}</ng-container></span>
+        </div>
+        <span class="marks">
+          <span class="rating">{{ e.rating | stars }}</span>
+          <span class="spice" *ngIf="e.spice" [title]="'common.spice' | t: { n: e.spice }">{{ e.spice | spice }}</span>
+        </span>
+        <span class="flags">
+          <span class="heart" *ngIf="e.liked" [title]="'common.liked' | t">♥</span>
+          <span class="has-review" *ngIf="e.review" [title]="'diary.hasReview' | t">≡</span>
+        </span>
+      </li>
+    </ol>
+  </section>
+</ng-container>

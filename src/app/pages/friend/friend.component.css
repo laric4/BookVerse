@@ -1,0 +1,106 @@
+.back {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.back:hover {
+  color: var(--text);
+}
+
+.loading {
+  color: var(--muted);
+  padding: 2rem 0;
+}
+
+.notice {
+  margin-top: 1rem;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 1rem 0 2rem;
+}
+
+.avatar {
+  flex: none;
+  width: 5rem;
+  height: 5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.who {
+  flex: 1;
+  min-width: 12rem;
+}
+
+h1 {
+  font-size: 1.8rem;
+}
+
+.bio {
+  margin: 0.25rem 0;
+}
+
+.sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.follow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.following {
+  color: var(--green);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.unfollow {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.unfollow:hover {
+  color: var(--heart);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.stats dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.stats dd {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+}
+
+section + section {
+  margin-top: 2.5rem;
+}
+
+.empty {
+  padding: 2rem 0;
+}

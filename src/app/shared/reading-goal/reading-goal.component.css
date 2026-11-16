@@ -1,0 +1,79 @@
+.goal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+h2 {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.head .link {
+  font-size: 0.8rem;
+  color: var(--accent-soft);
+}
+
+.count strong {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+}
+
+.percent {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.bar {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+  border-radius: inherit;
+  transition: width 0.3s;
+}
+
+.bar span.done {
+  background: var(--green);
+}
+
+.pace {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form label {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.form input {
+  width: 6rem;
+}

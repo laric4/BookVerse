@@ -1,0 +1,48 @@
+.stars {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+.star {
+  position: relative;
+  display: inline-block;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.base {
+  color: #6e3a49;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--star);
+  transition: width 0.08s;
+}
+
+.half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.half:focus-visible {
+  outline: 2px solid var(--star);
+  outline-offset: 1px;
+}
+
+.left {
+  left: 0;
+}
+
+.right {
+  right: 0;
+}

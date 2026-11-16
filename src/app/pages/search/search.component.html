@@ -1,0 +1,34 @@
+<h1 class="page-title">{{ 'search.title' | t }}</h1>
+
+<form class="search" role="search" (submit)="submit($event)">
+  <label for="search-input" class="visually-hidden">{{ 'search.label' | t }}</label>
+  <input
+    id="search-input"
+    type="search"
+    [formControl]="query"
+    [placeholder]="'search.placeholder' | t"
+    autocomplete="off"
+    autofocus
+  />
+  <button class="btn btn-primary" type="submit">{{ 'search.button' | t }}</button>
+</form>
+
+<ng-container *ngIf="libraryMap$ | async as entries">
+  <ng-container *ngIf="state$ | async as s">
+    <p class="hint" *ngIf="!s.query">{{ 'search.hint' | t }}</p>
+
+    <div class="grid" *ngIf="s.loading" aria-busy="true" [attr.aria-label]="'search.searching' | t">
+      <div class="skeleton cover-skeleton" *ngFor="let _ of placeholders"></div>
+    </div>
+
+    <p class="notice" *ngIf="s.error">{{ 'search.error' | t }}</p>
+
+    <ng-container *ngIf="!s.loading && !s.error && s.query.length >= 2">
+      <p class="hint" *ngIf="!s.books.length">{{ 'search.none' | t: { q: s.query } }}</p>
+      <p class="hint" *ngIf="s.books.length">{{ 'search.count' | t: { n: s.books.length, q: s.query } }}</p>
+      <div class="grid">
+        <app-book-card *ngFor="let b of s.books" [book]="b" [entry]="entries[b.id]"></app-book-card>
+      </div>
+    </ng-container>
+  </ng-container>
+</ng-container>

@@ -1,0 +1,73 @@
+<ng-container *ngIf="list$ | async as list; else notFound">
+  <a class="back" routerLink="/listas">{{ 'list.back' | t }}</a>
+
+  <ng-container *ngIf="!editing; else editForm">
+    <div class="head">
+      <div>
+        <h1>{{ list.name }}</h1>
+        <p class="desc" *ngIf="list.description">{{ list.description }}</p>
+        <p class="sub">
+          {{ 'common.books' | tp: list.books.length }}<ng-container *ngIf="list.ranked"> · {{ 'lists.rankedTag' | t }}</ng-container>
+        </p>
+      </div>
+      <button type="button" class="btn" (click)="editing = true">{{ 'list.edit' | t }}</button>
+    </div>
+  </ng-container>
+
+  <ng-template #editForm>
+    <form class="edit" (submit)="$event.preventDefault(); saveMeta(list, name.value, desc.value, ranked.checked)">
+      <label>{{ 'lists.name' | t }} <input #name [value]="list.name" maxlength="80" required /></label>
+      <label>{{ 'lists.description' | t }} <textarea #desc rows="2" maxlength="500" [value]="list.description"></textarea></label>
+      <label class="check"><input #ranked type="checkbox" [checked]="list.ranked" /> {{ 'lists.ranked' | t }}</label>
+
+      <label>
+        {{ 'list.addBooks' | t }}
+        <input type="search" [formControl]="search" [placeholder]="'list.searchPlaceholder' | t" autocomplete="off" />
+      </label>
+      <ul class="results" *ngIf="results$ | async as results">
+        <li *ngIf="!results.length" class="sub">{{ 'list.nothing' | t }}</li>
+        <li *ngFor="let b of results">
+          <span class="r-title">{{ b.title }} <span class="sub">{{ b.authors[0] }}<ng-container *ngIf="b.year"> · {{ b.year }}</ng-container></span></span>
+          <button *ngIf="!inList(list, b); else added" type="button" class="btn btn-sm" (click)="add(list, b)">{{ 'list.add' | t }}</button>
+          <ng-template #added><span class="added">{{ 'list.inList' | t }}</span></ng-template>
+        </li>
+      </ul>
+
+      <div class="actions">
+        <button class="btn btn-primary btn-sm" type="submit">{{ 'list.done' | t }}</button>
+        <span class="spacer"></span>
+        <ng-container *ngIf="!confirmDelete; else confirm">
+          <button type="button" class="link danger" (click)="confirmDelete = true">{{ 'list.delete' | t }}</button>
+        </ng-container>
+        <ng-template #confirm>
+          <span class="sub">{{ 'list.confirm' | t }}</span>
+          <button type="button" class="btn btn-sm danger-btn" (click)="deleteList(list)">{{ 'list.yes' | t }}</button>
+          <button type="button" class="btn btn-sm" (click)="confirmDelete = false">{{ 'list.no' | t }}</button>
+        </ng-template>
+      </div>
+    </form>
+  </ng-template>
+
+  <div class="empty" *ngIf="!list.books.length">
+    <p>{{ 'list.empty' | t }}</p>
+    <button *ngIf="!editing" type="button" class="btn btn-primary" (click)="editing = true">{{ 'list.addBooks' | t }}</button>
+  </div>
+
+  <ng-container *ngIf="libraryMap$ | async as entries">
+    <ol class="grid books" [class.ranked]="list.ranked">
+      <li *ngFor="let b of list.books; let i = index; let first = first; let last = last">
+        <span class="position" *ngIf="list.ranked">{{ i + 1 }}</span>
+        <app-book-card [book]="b" [entry]="entries[b.id]"></app-book-card>
+        <div class="controls" *ngIf="editing">
+          <button type="button" [disabled]="first" (click)="move(list, i, -1)" [attr.aria-label]="'list.moveBefore' | t">←</button>
+          <button type="button" [disabled]="last" (click)="move(list, i, 1)" [attr.aria-label]="'list.moveAfter' | t">→</button>
+          <button type="button" class="remove" (click)="removeBook(list, b)" [attr.aria-label]="'list.removeBook' | t">✕</button>
+        </div>
+      </li>
+    </ol>
+  </ng-container>
+</ng-container>
+
+<ng-template #notFound>
+  <div class="notice">{{ 'list.notFound' | t }} <a routerLink="/listas">{{ 'list.seeLists' | t }}</a></div>
+</ng-template>

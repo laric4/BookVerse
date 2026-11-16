@@ -1,0 +1,24 @@
+<div class="stars" role="group" [attr.aria-label]="'stars.group' | t" (mouseleave)="hover = null">
+  <span class="star" *ngFor="let s of stars">
+    <span class="base" aria-hidden="true">★</span>
+    <span class="fill" aria-hidden="true" [style.width.%]="fill(s)">★</span>
+    <button
+      type="button"
+      class="half left"
+      [attr.aria-label]="'stars' | tp: s - 0.5"
+      (mouseenter)="hover = s - 0.5"
+      (focus)="hover = s - 0.5"
+      (blur)="hover = null"
+      (click)="select(s - 0.5)"
+    ></button>
+    <button
+      type="button"
+      class="half right"
+      [attr.aria-label]="'stars' | tp: s"
+      (mouseenter)="hover = s"
+      (focus)="hover = s"
+      (blur)="hover = null"
+      (click)="select(s)"
+    ></button>
+  </span>
+</div>

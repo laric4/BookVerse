@@ -1,0 +1,78 @@
+<h1 class="page-title">{{ 'friends.title' | t }}</h1>
+
+<div class="layout">
+  <section class="feed">
+    <div class="section-head"><h2>{{ 'friends.activity' | t }}</h2></div>
+
+    <ng-container *ngIf="feed$ | async as feed">
+      <div class="empty" *ngIf="!feed.length">
+        <p>{{ 'friends.emptyFeed' | t }}</p>
+        <p class="sub">{{ 'friends.emptyHow' | t }}</p>
+      </div>
+      <app-review-card *ngFor="let item of feed" [item]="item"></app-review-card>
+    </ng-container>
+  </section>
+
+  <aside class="side">
+    <section class="card" *ngIf="profile$ | async as p">
+      <h2>{{ 'friends.yourProfile' | t }}</h2>
+      <ng-container *ngIf="!editingProfile; else editProfile">
+        <div class="me">
+          <span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+          <div>
+            <strong>{{ p.name || ('friends.noName' | t) }}</strong>
+            <p class="sub" *ngIf="p.bio">{{ p.bio }}</p>
+          </div>
+        </div>
+        <button type="button" class="link edit" (click)="editingProfile = true">{{ 'friends.editProfile' | t }}</button>
+      </ng-container>
+      <ng-template #editProfile>
+        <form class="form" (submit)="$event.preventDefault(); saveProfile(name.value, bio.value)">
+          <label>{{ 'friends.name' | t }} <input #name [value]="p.name" maxlength="40" required /></label>
+          <label>{{ 'friends.bio' | t }} <textarea #bio rows="2" maxlength="160" [value]="p.bio"></textarea></label>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" type="submit">{{ 'common.save' | t }}</button>
+            <button class="btn btn-sm" type="button" (click)="editingProfile = false">{{ 'common.cancel' | t }}</button>
+          </div>
+        </form>
+      </ng-template>
+
+      <div class="share">
+        <p class="sub">{{ 'friends.shareText' | t }}</p>
+        <button type="button" class="btn btn-sm" (click)="generateLink()">
+          {{ (shareLink ? 'friends.regenerate' : 'friends.generate') | t }}
+        </button>
+        <div class="row" *ngIf="shareLink">
+          <input #linkInput readonly [value]="shareLink" [attr.aria-label]="'friends.yourLink' | t" (focus)="linkInput.select()" />
+          <button type="button" class="btn btn-primary btn-sm" (click)="copy(linkInput)">{{ 'friends.copy' | t }}</button>
+        </div>
+        <p class="msg" role="status"><ng-container *ngIf="shareMessage">{{ shareMessage | t }}</ng-container></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'friends.followSomeone' | t }}</h2>
+      <form class="row" (submit)="$event.preventDefault(); openFriendLink(friendLink.value)">
+        <input #friendLink [placeholder]="'friends.pasteLink' | t" [attr.aria-label]="'friends.pasteLink' | t" />
+        <button class="btn btn-sm" type="submit">{{ 'friends.open' | t }}</button>
+      </form>
+      <p class="error" *ngIf="addError" role="alert">{{ addError | t }}</p>
+    </section>
+
+    <section class="card" *ngIf="friends$ | async as friends">
+      <h2>{{ 'friends.following' | t: { n: friends.length } }}</h2>
+      <p class="sub" *ngIf="!friends.length">{{ 'friends.noFollowing' | t }}</p>
+      <ul class="friends">
+        <li *ngFor="let f of friends">
+          <a [routerLink]="['/amigos', f.id]">
+            <span class="avatar small" aria-hidden="true">{{ initials(f.name) }}</span>
+            <span>
+              {{ f.name }}
+              <span class="sub">{{ 'common.books' | tp: f.entries.length }}</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </aside>
+</div>

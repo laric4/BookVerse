@@ -1,0 +1,39 @@
+<section class="goal" *ngIf="vm$ | async as vm">
+  <ng-container *ngIf="!editing; else form">
+    <div class="head">
+      <h2>{{ 'goal.title' | t: { year: year } }}</h2>
+      <button type="button" class="link" (click)="editing = true">{{ (vm.target ? 'goal.edit' : 'goal.set') | t }}</button>
+    </div>
+
+    <ng-container *ngIf="vm.target; else noGoal">
+      <p class="count">
+        <strong>{{ vm.read }}</strong> {{ 'goal.of' | t: { target: vm.target } }}
+        <span class="percent">({{ vm.percent }}%)</span>
+      </p>
+      <div
+        class="bar"
+        role="progressbar"
+        [attr.aria-label]="'goal.progress' | t"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="vm.target"
+        [attr.aria-valuenow]="vm.read"
+      >
+        <span [style.width.%]="vm.percent" [class.done]="vm.read >= vm.target"></span>
+      </div>
+      <p class="pace" *ngIf="vm.pace as pace">{{ pace.plural ? (pace.key | tp: pace.n) : (pace.key | t) }}</p>
+    </ng-container>
+
+    <ng-template #noGoal>
+      <p class="pace">{{ 'goal.noGoal' | t: { n: vm.read } }}</p>
+    </ng-template>
+  </ng-container>
+
+  <ng-template #form>
+    <form class="form" (submit)="$event.preventDefault(); save(goal.value)">
+      <label for="goal-input">{{ 'goal.question' | t: { year: year } }}</label>
+      <input id="goal-input" #goal type="number" min="0" max="999" [value]="vm.target || ''" />
+      <button class="btn btn-primary btn-sm" type="submit">{{ 'common.save' | t }}</button>
+      <button class="btn btn-sm" type="button" (click)="editing = false">{{ 'common.cancel' | t }}</button>
+    </form>
+  </ng-template>
+</section>

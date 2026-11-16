@@ -1,24 +1,53 @@
+import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
+import { BrowserModule } from '@angular/platform-browser';
+import { TitleStrategy } from '@angular/router';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { I18nTitleStrategy } from './i18n/i18n-title.strategy';
+import { PluralPipe, TranslatePipe } from './i18n/translate.pipe';
 import { NavBarComponent } from './nav-bar/nav-bar.component';
-import { GenericContentComponent } from './generic-content/generic-content.component';
+import { BookDetailComponent } from './pages/book-detail/book-detail.component';
+import { DiaryComponent } from './pages/diary/diary.component';
+import { FriendComponent } from './pages/friend/friend.component';
+import { FriendsComponent } from './pages/friends/friends.component';
+import { HomeComponent } from './pages/home/home.component';
+import { ListDetailComponent } from './pages/list-detail/list-detail.component';
+import { ListsComponent } from './pages/lists/lists.component';
+import { SearchComponent } from './pages/search/search.component';
+import { ShelfComponent } from './pages/shelf/shelf.component';
+import { BookCardComponent } from './shared/book-card/book-card.component';
+import { ReadingGoalComponent } from './shared/reading-goal/reading-goal.component';
+import { ReviewCardComponent } from './shared/review-card/review-card.component';
+import { StarRatingComponent } from './shared/star-rating/star-rating.component';
+import { SpicePipe, StarsPipe } from './shared/stars.pipe';
 
 @NgModule({
-    declarations: [
-        AppComponent,
-        NavBarComponent,
-        GenericContentComponent,
-    ],
-    providers: [],
-    bootstrap: [AppComponent],
-    imports: [
-        BrowserModule,
-        AppRoutingModule,
-        ReactiveFormsModule,
-    ]
+  declarations: [
+    AppComponent,
+    NavBarComponent,
+    HomeComponent,
+    SearchComponent,
+    BookDetailComponent,
+    ShelfComponent,
+    DiaryComponent,
+    ListsComponent,
+    ListDetailComponent,
+    FriendsComponent,
+    FriendComponent,
+    BookCardComponent,
+    StarRatingComponent,
+    ReadingGoalComponent,
+    ReviewCardComponent,
+    StarsPipe,
+    SpicePipe,
+    TranslatePipe,
+    PluralPipe,
+  ],
+  imports: [BrowserModule, HttpClientModule, ReactiveFormsModule, AppRoutingModule],
+  providers: [{ provide: TitleStrategy, useClass: I18nTitleStrategy }],
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

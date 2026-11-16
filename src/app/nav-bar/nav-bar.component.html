@@ -1,10 +1,50 @@
-<div class="nav">
-  <div class="img">
-    <img src="../assets/bacterias.svg" alt="gosma rosa" />
-    <p>MUNDO MICROBIANO</p>
+<header class="nav">
+  <div class="inner">
+    <a class="brand" routerLink="/" (click)="menuOpen = false">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5A2.5 2.5 0 0 1 4 21.5z" fill="currentColor" opacity=".35" />
+        <path d="M13 2v8l2.5-1.8L18 10V2" fill="var(--accent-soft)" />
+      </svg>
+      Bookverse
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      [attr.aria-expanded]="menuOpen"
+      aria-controls="main-menu"
+      [attr.aria-label]="'nav.openMenu' | t"
+      (click)="menuOpen = !menuOpen"
+    >
+      ☰
+    </button>
+
+    <nav id="main-menu" class="menu" [class.open]="menuOpen" [attr.aria-label]="'nav.main' | t">
+      <a
+        *ngFor="let l of links"
+        [routerLink]="l.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: l.exact }"
+        (click)="menuOpen = false"
+        >{{ l.label | t }}</a
+      >
+      <form class="quick-search" role="search" (submit)="search($event, q)">
+        <input #q type="search" [placeholder]="'nav.searchPlaceholder' | t" [attr.aria-label]="'nav.searchPlaceholder' | t" />
+      </form>
+      <div class="lang" role="group" [attr.aria-label]="'nav.language' | t">
+        <button
+          *ngFor="let l of langs"
+          type="button"
+          [class.active]="i18n.lang === l.code"
+          [attr.aria-pressed]="i18n.lang === l.code"
+          [attr.lang]="l.code"
+          [title]="l.name"
+          (click)="setLang(l.code)"
+        >
+          {{ l.label }}
+        </button>
+      </div>
+    </nav>
   </div>
-  <div class="info">
-    <a href="./">Início</a>
-    <a href="#espaso">Quiz das bactérias</a>
-  </div>
-</div>
+</header>

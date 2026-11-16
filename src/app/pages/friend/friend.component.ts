@@ -1,0 +1,119 @@
+import { Component } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, catchError, combineLatest, from, map, of, startWith, switchMap } from 'rxjs';
+import { I18nService } from '../../i18n/i18n.service';
+import { FeedItem, SharedProfile, initials } from '../../models/social.model';
+import { LibraryService } from '../../services/library.service';
+import { ProfileService } from '../../services/profile.service';
+import { decodeProfile } from '../../services/share-codec';
+import { SocialService } from '../../services/social.service';
+
+interface FriendView {
+  loading: boolean;
+  /** Chave de tradução do erro, ou '' */
+  error: string;
+  profile: SharedProfile | null;
+  following: boolean;
+  isMe: boolean;
+  stats: { read: number; thisYear: number; reviews: number; liked: number };
+  recent: FeedItem[];
+  reviews: FeedItem[];
+  /** Livros que os dois leram, para comparar gostos */
+  inCommon: number;
+}
+
+const EMPTY_STATS = { read: 0, thisYear: 0, reviews: 0, liked: 0 };
+
+/**
+ * Perfil de um amigo. Funciona em dois modos:
+ *  - /convite#codigo  → prévia de um link compartilhado (pode seguir dali)
+ *  - /amigos/:id      → amigo já seguido, salvo localmente
+ */
+@Component({
+  selector: 'app-friend',
+  templateUrl: './friend.component.html',
+  styleUrls: ['./friend.component.css'],
+})
+export class FriendComponent {
+  readonly initials = initials;
+  readonly preview = this.route.snapshot.data['mode'] === 'preview';
+
+  private readonly profile$: Observable<{ loading: boolean; error: string; profile: SharedProfile | null }> =
+    this.preview
+      ? this.route.fragment.pipe(
+          switchMap((code) =>
+            !code
+              ? of({ loading: false, error: 'friend.missingCode', profile: null })
+              : from(decodeProfile(code)).pipe(
+                  map((profile) => ({ loading: false, error: '', profile })),
+                  catchError(() => of({ loading: false, error: 'friend.invalidLink', profile: null })),
+                  startWith({ loading: true, error: '', profile: null }),
+                ),
+          ),
+        )
+      : this.route.paramMap.pipe(
+          switchMap((p) => this.social.friend$(p.get('id') ?? '')),
+          map((profile) => ({
+            loading: false,
+            error: profile ? '' : 'friend.notFollowing',
+            profile: profile ?? null,
+          })),
+        );
+
+  readonly vm$: Observable<FriendView> = combineLatest([
+    this.profile$,
+    this.social.friends$,
+    this.library.map$,
+  ]).pipe(
+    map(([state, friends, myLibrary]) => {
+      const p = state.profile;
+      if (p) this.title.setTitle(`${p.name} · Bookverse`);
+      const items: FeedItem[] = (p?.entries ?? [])
+        .map((entry) => ({ friendId: p!.id, friendName: p!.name, entry }))
+        .sort((a, b) => b.entry.updatedAt.localeCompare(a.entry.updatedAt));
+      const read = items.filter((i) => i.entry.status === 'lido');
+      const year = String(new Date().getFullYear());
+      return {
+        ...state,
+        following: !!p && friends.some((f) => f.id === p.id),
+        isMe: !!p && p.id === this.myProfile.value.id,
+        stats: p
+          ? {
+              read: read.length,
+              thisYear: read.filter((i) => i.entry.dateRead?.startsWith(year)).length,
+              reviews: items.filter((i) => i.entry.review).length,
+              liked: items.filter((i) => i.entry.liked).length,
+            }
+          : EMPTY_STATS,
+        recent: read.slice(0, 12),
+        reviews: items.filter((i) => i.entry.review).slice(0, 20),
+        inCommon: read.filter((i) => myLibrary[i.entry.book.id]?.status === 'lido').length,
+      };
+    }),
+  );
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private title: Title,
+    private social: SocialService,
+    private library: LibraryService,
+    private myProfile: ProfileService,
+    private i18n: I18nService,
+  ) {}
+
+  follow(profile: SharedProfile): void {
+    this.social.follow(profile);
+    if (this.preview) this.router.navigate(['/amigos', profile.id]);
+  }
+
+  unfollow(profile: SharedProfile): void {
+    this.social.unfollow(profile.id);
+    if (!this.preview) this.router.navigate(['/amigos']);
+  }
+
+  sharedAt(profile: SharedProfile): string {
+    return this.i18n.date(profile.sharedAt, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+}

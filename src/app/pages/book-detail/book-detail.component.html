@@ -1,0 +1,157 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <div class="detail skeleton-detail" *ngIf="vm.loading" aria-busy="true">
+    <div class="skeleton cover-skeleton"></div>
+    <div>
+      <div class="skeleton line w60"></div>
+      <div class="skeleton line w40"></div>
+      <div class="skeleton line"></div>
+      <div class="skeleton line"></div>
+    </div>
+  </div>
+
+  <div class="notice" *ngIf="!vm.loading && !vm.book">
+    {{ 'book.notFound' | t }} <a routerLink="/buscar">{{ 'book.newSearch' | t }}</a>
+  </div>
+
+  <article class="detail" *ngIf="!vm.loading && vm.book as book">
+    <div class="cover">
+      <img
+        *ngIf="cover(book) as src; else placeholder"
+        [src]="src"
+        [alt]="'common.coverOf' | t: { title: book.title }"
+        (error)="coverFailed = true"
+      />
+      <ng-template #placeholder>
+        <div class="placeholder">{{ book.title }}</div>
+      </ng-template>
+    </div>
+
+    <div class="info">
+      <h1>
+        {{ book.title }}
+        <span class="year" *ngIf="book.year">{{ book.year }}</span>
+      </h1>
+      <p class="authors" *ngIf="book.authors.length">
+        {{ 'book.by' | t }}
+        <ng-container *ngFor="let a of book.authors; let last = last">
+          <button type="button" class="link" (click)="searchAuthor(a)">{{ a }}</button><span *ngIf="!last">, </span>
+        </ng-container>
+      </p>
+
+      <p class="my-marks" *ngIf="vm.entry && (vm.entry.rating || vm.entry.spice)">
+        <span class="stars" *ngIf="vm.entry.rating">{{ vm.entry.rating | stars }}</span>
+        <span class="spice" *ngIf="vm.entry.spice" [title]="'common.spice' | t: { n: vm.entry.spice }">{{ vm.entry.spice | spice }}</span>
+      </p>
+
+      <p class="description" *ngIf="vm.details?.description as desc; else noDesc">{{ desc }}</p>
+      <ng-template #noDesc>
+        <p class="description muted">{{ 'book.noDescription' | t }}</p>
+      </ng-template>
+
+      <ul class="tags" *ngIf="vm.details?.subjects?.length">
+        <li *ngFor="let s of vm.details?.subjects">
+          <a [routerLink]="['/buscar']" [queryParams]="{ q: s }">{{ s }}</a>
+        </li>
+      </ul>
+
+      <section class="review-view" *ngIf="vm.entry?.review as review">
+        <h2>{{ 'book.yourReview' | t }}</h2>
+        <blockquote>{{ review }}</blockquote>
+      </section>
+
+      <section class="review-view" *ngIf="friendActivity$ | async as activity">
+        <ng-container *ngIf="activity.length">
+          <h2>{{ 'book.friends' | t: { n: activity.length } }}</h2>
+          <app-review-card *ngFor="let item of activity" [item]="item" [showBook]="false"></app-review-card>
+        </ng-container>
+      </section>
+    </div>
+
+    <aside class="panel" [attr.aria-label]="'book.logReading' | t">
+      <div class="status-row">
+        <button
+          *ngFor="let s of statuses"
+          type="button"
+          class="status"
+          [attr.data-status]="s"
+          [class.active]="vm.entry?.status === s"
+          [attr.aria-pressed]="vm.entry?.status === s"
+          (click)="setStatus(book, vm.entry, s)"
+        >
+          <span class="icon" aria-hidden="true">{{ s === 'lido' ? '✓' : s === 'lendo' ? '◐' : '+' }}</span>
+          {{ 'status.' + s | t }}
+        </button>
+        <button
+          type="button"
+          class="status like"
+          [class.active]="vm.entry?.liked"
+          [attr.aria-pressed]="!!vm.entry?.liked"
+          (click)="toggleLike(book, vm.entry)"
+        >
+          <span class="icon" aria-hidden="true">♥</span>
+          {{ 'book.like' | t }}
+        </button>
+      </div>
+
+      <div class="panel-block">
+        <span class="panel-label">{{ (vm.entry?.rating ? 'book.yourRating' : 'book.rate') | t }}</span>
+        <app-star-rating [rating]="vm.entry?.rating ?? 0" (ratingChange)="rate(book, $event)"></app-star-rating>
+      </div>
+
+      <div class="panel-block">
+        <span class="panel-label" id="spice-label">{{ 'book.spiceLevel' | t }}</span>
+        <div class="peppers" role="group" aria-labelledby="spice-label">
+          <button
+            *ngFor="let level of spiceLevels"
+            type="button"
+            class="pepper"
+            [class.on]="(vm.entry?.spice ?? 0) >= level"
+            [attr.aria-pressed]="vm.entry?.spice === level"
+            [attr.aria-label]="'book.spiceOption' | t: { n: level }"
+            [title]="'book.spiceOption' | t: { n: level }"
+            (click)="setSpice(book, vm.entry, level)"
+          >
+            🌶️
+          </button>
+        </div>
+        <span class="spice-hint" *ngIf="!vm.entry?.spice">{{ 'book.spiceNone' | t }}</span>
+        <span class="spice-hint" *ngIf="vm.entry?.spice as sp">
+          {{ 'book.spiceValue' | tp: sp }} ·
+          <button type="button" class="link" (click)="setSpice(book, vm.entry, sp)">{{ 'book.spiceClear' | t }}</button>
+        </span>
+      </div>
+
+      <div class="panel-block" *ngIf="vm.entry?.status === 'lido'">
+        <label class="panel-label" for="date-read">{{ 'book.readOn' | t }}</label>
+        <input id="date-read" type="date" [max]="today" [value]="vm.entry?.dateRead ?? ''" (change)="setDate(book, $any($event.target).value)" />
+      </div>
+
+      <div class="panel-block">
+        <label class="panel-label" for="review">{{ 'book.review' | t }}</label>
+        <textarea id="review" #review rows="5" [placeholder]="'book.reviewPlaceholder' | t" [value]="vm.entry?.review ?? ''"></textarea>
+        <div class="review-actions">
+          <span class="saved" *ngIf="reviewSaved" role="status">{{ 'book.saved' | t }}</span>
+          <button type="button" class="btn btn-primary btn-sm" (click)="saveReview(book, review.value)">{{ 'book.saveReview' | t }}</button>
+        </div>
+      </div>
+
+      <div class="panel-block" *ngIf="lists$ | async as lists">
+        <span class="panel-label">{{ 'book.lists' | t }}</span>
+        <ul class="in-lists" *ngIf="listsWith(lists, book).length">
+          <li *ngFor="let l of listsWith(lists, book)">
+            <a [routerLink]="['/listas', l.id]">{{ l.name }}</a>
+          </li>
+        </ul>
+        <div class="add-list" *ngIf="listsWithout(lists, book).length">
+          <select #listSel [attr.aria-label]="'book.chooseList' | t">
+            <option *ngFor="let l of listsWithout(lists, book)" [value]="l.id">{{ l.name }}</option>
+          </select>
+          <button type="button" class="btn btn-sm" (click)="addToList(listSel.value, book)">{{ 'book.add' | t }}</button>
+        </div>
+        <button type="button" class="link new-list" (click)="newListWith(book)">{{ 'book.newList' | t }}</button>
+      </div>
+
+      <button *ngIf="vm.entry" type="button" class="link danger" (click)="remove(book)">{{ 'book.remove' | t }}</button>
+    </aside>
+  </article>
+</ng-container>

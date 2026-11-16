@@ -1,0 +1,32 @@
+<article class="review" [class.no-thumb]="!showBook">
+  <a *ngIf="showBook" class="thumb" [routerLink]="['/livro', item.entry.book.id]" [attr.aria-label]="item.entry.book.title">
+    <img *ngIf="coverUrl(item.entry.book, 'S') as src" [src]="src" alt="" loading="lazy" />
+  </a>
+
+  <div class="body">
+    <p class="meta">
+      <a *ngIf="showFriend" class="who" [routerLink]="['/amigos', item.friendId]">{{ item.friendName }}</a>
+      {{ actionKey | t }}
+      <a *ngIf="showBook" class="book" [routerLink]="['/livro', item.entry.book.id]">{{ item.entry.book.title }}</a>
+      <span class="stars" *ngIf="item.entry.rating">{{ item.entry.rating | stars }}</span>
+      <span class="spice" *ngIf="item.entry.spice" [title]="'common.spice' | t: { n: item.entry.spice }">{{ item.entry.spice | spice }}</span>
+      <span class="heart" *ngIf="item.entry.liked" [attr.aria-label]="'common.liked' | t">♥</span>
+    </p>
+
+    <p class="text" *ngIf="item.entry.review">{{ item.entry.review }}</p>
+
+    <p class="footer">
+      <span>{{ date }}</span>
+      <button
+        *ngIf="item.entry.review"
+        type="button"
+        class="like"
+        [class.on]="liked"
+        [attr.aria-pressed]="liked"
+        (click)="toggleLike()"
+      >
+        ♥ {{ (liked ? 'review.youLiked' : 'review.likeReview') | t }}
+      </button>
+    </p>
+  </div>
+</article>

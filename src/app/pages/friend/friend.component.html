@@ -1,0 +1,54 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <a class="back" routerLink="/amigos">{{ 'friend.back' | t }}</a>
+
+  <p class="loading" *ngIf="vm.loading" aria-busy="true">{{ 'friend.opening' | t }}</p>
+
+  <div class="notice" *ngIf="vm.error">
+    {{ vm.error | t }} <a routerLink="/amigos">{{ 'friend.backToFriends' | t }}</a>
+  </div>
+
+  <ng-container *ngIf="vm.profile as p">
+    <header class="profile">
+      <span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+      <div class="who">
+        <h1>{{ p.name }}</h1>
+        <p class="bio" *ngIf="p.bio">{{ p.bio }}</p>
+        <p class="sub">{{ 'friend.sharedOn' | t: { date: sharedAt(p) } }}</p>
+      </div>
+      <div class="follow">
+        <p class="sub" *ngIf="vm.isMe">{{ 'friend.isMe' | t }}</p>
+        <ng-container *ngIf="!vm.isMe">
+          <button *ngIf="!vm.following" type="button" class="btn btn-primary" (click)="follow(p)">{{ 'friend.follow' | t }}</button>
+          <ng-container *ngIf="vm.following">
+            <span class="following">{{ 'friend.followingTag' | t }}</span>
+            <button type="button" class="btn btn-sm" *ngIf="preview" (click)="follow(p)" [title]="'friend.updateHint' | t">
+              {{ 'friend.update' | t }}
+            </button>
+            <button type="button" class="link unfollow" (click)="unfollow(p)">{{ 'friend.unfollow' | t }}</button>
+          </ng-container>
+        </ng-container>
+      </div>
+    </header>
+
+    <dl class="stats">
+      <div><dt>{{ 'friend.read' | t }}</dt><dd>{{ vm.stats.read }}</dd></div>
+      <div><dt>{{ 'friend.thisYear' | t }}</dt><dd>{{ vm.stats.thisYear }}</dd></div>
+      <div><dt>{{ 'friend.reviews' | t }}</dt><dd>{{ vm.stats.reviews }}</dd></div>
+      <div *ngIf="!vm.isMe"><dt>{{ 'friend.inCommon' | t }}</dt><dd>{{ vm.inCommon }}</dd></div>
+    </dl>
+
+    <section *ngIf="vm.recent.length">
+      <div class="section-head"><h2>{{ 'friend.recent' | t }}</h2></div>
+      <div class="grid">
+        <app-book-card *ngFor="let i of vm.recent" [book]="i.entry.book" [entry]="i.entry"></app-book-card>
+      </div>
+    </section>
+
+    <section *ngIf="vm.reviews.length">
+      <div class="section-head"><h2>{{ 'friend.reviews' | t }}</h2></div>
+      <app-review-card *ngFor="let i of vm.reviews" [item]="i" [showFriend]="false"></app-review-card>
+    </section>
+
+    <p class="sub empty" *ngIf="!vm.recent.length && !vm.reviews.length">{{ 'friend.noReads' | t: { name: p.name } }}</p>
+  </ng-container>
+</ng-container>
