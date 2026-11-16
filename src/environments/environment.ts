@@ -5,6 +5,6 @@
  * Deixe vazio para usar o Bookverse só no navegador, sem conta.
  */
 export const environment = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://gfosjqdgojewthzyyjpg.supabase.co',
+  supabaseAnonKey: 'sb_publishable_OLbYI0Oes5ZdmbpAjFhdkg_lx04rCc2',
 };
