@@ -17,6 +17,7 @@ import { FriendsComponent } from './pages/friends/friends.component';
 import { HomeComponent } from './pages/home/home.component';
 import { ListDetailComponent } from './pages/list-detail/list-detail.component';
 import { ListsComponent } from './pages/lists/lists.component';
+import { FeedComponent } from './pages/feed/feed.component';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { SearchComponent } from './pages/search/search.component';
 import { ShelfComponent } from './pages/shelf/shelf.component';
@@ -41,6 +42,7 @@ import { SpicePipe, StarsPipe } from './shared/stars.pipe';
         FriendsComponent,
         FriendComponent,
         ProfileComponent,
+        FeedComponent,
         AuthComponent,
         BookCardComponent,
         StarRatingComponent,

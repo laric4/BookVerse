@@ -24,6 +24,7 @@ export class NavBarComponent {
 
   readonly links = [
     { path: '/', label: 'nav.home', exact: true },
+    { path: '/feed', label: 'nav.feed', exact: false },
     { path: '/buscar', label: 'nav.search', exact: false },
     { path: '/estante', label: 'nav.shelf', exact: false },
     { path: '/diario', label: 'nav.diary', exact: false },

@@ -1,0 +1,104 @@
+<h1 class="page-title">{{ 'feed.title' | t }}</h1>
+
+<div class="feed-layout">
+  <!-- Novo post -->
+  <section class="composer card" *ngIf="cloud.user$ | async; else signInToPost">
+    <label class="pick" *ngIf="!preview">
+      <span class="pick-icon" aria-hidden="true">📷</span>
+      <span>{{ 'feed.pickPhoto' | t }}</span>
+      <input #photo type="file" accept="image/*" class="visually-hidden" (change)="pickPhoto(photo)" />
+    </label>
+
+    <ng-container *ngIf="preview">
+      <div class="preview">
+        <img [src]="preview" alt="" />
+        <button type="button" class="chip remove-photo" (click)="clearPhoto()" [disabled]="posting">✕ {{ 'feed.removePhoto' | t }}</button>
+      </div>
+      <textarea
+        rows="3"
+        [maxLength]="maxCaption"
+        [placeholder]="'feed.captionPlaceholder' | t"
+        [attr.aria-label]="'feed.captionPlaceholder' | t"
+        [value]="caption"
+        (input)="caption = $any($event.target).value"
+      ></textarea>
+      <div class="composer-actions">
+        <span class="sub">{{ caption.length }}/{{ maxCaption }}</span>
+        <button type="button" class="btn btn-primary btn-sm" (click)="publish()" [disabled]="posting">
+          {{ (posting ? 'feed.checking' : 'feed.publish') | t }}
+        </button>
+      </div>
+    </ng-container>
+
+    <p class="rules sub">{{ 'feed.rules' | t }}</p>
+  </section>
+  <ng-template #signInToPost>
+    <section class="composer card">
+      <p>{{ 'feed.signInToPost' | t }}</p>
+      <a class="btn btn-primary btn-sm" routerLink="/entrar">{{ 'account.signIn' | t }}</a>
+    </section>
+  </ng-template>
+
+  <p class="message" *ngIf="postMessage" [attr.data-kind]="postMessageKind" role="status">{{ postMessage | t }}</p>
+
+  <!-- Seus posts ainda em análise -->
+  <article class="post card pending" *ngFor="let post of pending">
+    <div class="pending-body">
+      <span class="badge">{{ 'feed.inReviewBadge' | t }}</span>
+      <p class="sub" *ngIf="post.caption">{{ post.caption }}</p>
+      <div class="row">
+        <button type="button" class="btn btn-sm" (click)="retry(post)">{{ 'feed.retry' | t }}</button>
+        <button type="button" class="link" (click)="remove(post)">{{ 'feed.delete' | t }}</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Abas -->
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="tab === 'todos'" [class.active]="tab === 'todos'" (click)="setTab('todos')">
+      {{ 'feed.everyone' | t }}
+    </button>
+    <button
+      *ngIf="cloud.user$ | async"
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab === 'seguindo'"
+      [class.active]="tab === 'seguindo'"
+      (click)="setTab('seguindo')"
+    >
+      {{ 'feed.following' | t }}
+    </button>
+  </div>
+
+  <p class="notice" *ngIf="loadError">
+    {{ 'feed.loadError' | t }} <button type="button" class="link" (click)="reload()">{{ 'feed.tryAgain' | t }}</button>
+  </p>
+
+  <p class="sub empty" *ngIf="!loading && !loadError && !posts.length">
+    {{ (tab === 'seguindo' ? 'feed.emptyFollowing' : 'feed.empty') | t }}
+  </p>
+
+  <article class="post card" *ngFor="let post of posts">
+    <header>
+      <a class="author" [routerLink]="post.userId === myId ? '/perfil' : ['/u', post.userId]">
+        <span class="avatar" aria-hidden="true">
+          <img *ngIf="post.author.avatar; else noAvatar" [src]="post.author.avatar" alt="" />
+          <ng-template #noAvatar>{{ initials(post.author.name) }}</ng-template>
+        </span>
+        <span class="names">
+          <strong>{{ post.author.name }}</strong>
+          <span class="sub"><ng-container *ngIf="post.author.username">@{{ post.author.username }} · </ng-container>{{ ago(post.createdAt) }}</span>
+        </span>
+      </a>
+      <button *ngIf="post.userId === myId" type="button" class="link small" (click)="remove(post)">{{ 'feed.delete' | t }}</button>
+      <button *ngIf="myId && post.userId !== myId" type="button" class="link small" (click)="report(post)">⚑ {{ 'feed.report' | t }}</button>
+    </header>
+    <img class="photo" *ngIf="post.imageUrl" [src]="post.imageUrl" [alt]="post.caption || ('feed.photoBy' | t: { name: post.author.name })" loading="lazy" />
+    <p class="caption" *ngIf="post.caption">{{ post.caption }}</p>
+  </article>
+
+  <div class="more" *ngIf="loading || hasMore">
+    <p class="sub" *ngIf="loading">{{ 'common.loading' | t }}…</p>
+    <button *ngIf="!loading && hasMore" type="button" class="btn btn-sm" (click)="loadMore()">{{ 'feed.loadMore' | t }}</button>
+  </div>
+</div>

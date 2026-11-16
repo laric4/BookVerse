@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { AuthComponent } from './pages/auth/auth.component';
 import { BookDetailComponent } from './pages/book-detail/book-detail.component';
 import { DiaryComponent } from './pages/diary/diary.component';
+import { FeedComponent } from './pages/feed/feed.component';
 import { FriendComponent } from './pages/friend/friend.component';
 import { FriendsComponent } from './pages/friends/friends.component';
 import { HomeComponent } from './pages/home/home.component';
@@ -16,6 +17,7 @@ import { authGuard } from './services/auth.guard';
 // `title` é uma chave de tradução (ver I18nTitleStrategy)
 const routes: Routes = [
   { path: '', component: HomeComponent, title: 'title.home' },
+  { path: 'feed', component: FeedComponent, title: 'title.feed' },
   { path: 'buscar', component: SearchComponent, title: 'title.search' },
   { path: 'livro/:id', component: BookDetailComponent, title: 'title.book' },
   { path: 'estante', component: ShelfComponent, title: 'title.shelf' },
