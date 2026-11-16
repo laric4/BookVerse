@@ -3,6 +3,6 @@
   "framework": null,
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist/ciclo-das-estrelas/browser",
+  "outputDirectory": "dist/bookverse/browser",
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
