@@ -8,7 +8,7 @@
   </div>
 
   <ng-container *ngIf="vm.profile as p">
-  <div class="page" [class.custom]="!!p.accent" [style.--p]="p.accent ?? null">
+  <div class="page" [class.custom]="!!p.accent" [style.--p]="p.accent ?? null" [appPageColor]="p.accent">
     <div class="banner" [class.empty]="!p.banner" [style.background-image]="p.banner ? 'url(' + p.banner + ')' : null"></div>
     <header class="profile">
       <span class="avatar" aria-hidden="true">

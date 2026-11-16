@@ -1,5 +1,5 @@
 <ng-container *ngIf="vm$ | async as vm">
-<div class="page" [class.custom]="!!vm.profile.accent" [style.--p]="vm.profile.accent ?? null">
+<div class="page" [class.custom]="!!vm.profile.accent" [style.--p]="vm.profile.accent ?? null" [appPageColor]="vm.profile.accent">
   <section class="hero-card">
     <div class="banner" [class.empty]="!vm.profile.banner" [style.background-image]="vm.profile.banner ? 'url(' + vm.profile.banner + ')' : null">
       <div class="banner-actions" *ngIf="editing">

@@ -43,6 +43,15 @@
   --input-focus: #3a242b;
 }
 
+/* Fundo na cor escolhida pela pessoa, só enquanto o perfil está aberto (ver PageColorDirective) */
+body.page-colored {
+  --bg: color-mix(in srgb, var(--page-color) 24%, #0a0507);
+  --glow: color-mix(in srgb, var(--page-color) 45%, #0a0507);
+  --nav-bg: color-mix(in srgb, var(--bg) 92%, transparent);
+  --overlay: color-mix(in srgb, var(--bg) 88%, transparent);
+  --border: color-mix(in srgb, var(--page-color) 24%, var(--bg));
+}
+
 /* Toque cursivo para alguns textos */
 .script {
   font-family: var(--font-script);

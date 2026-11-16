@@ -354,15 +354,6 @@ section + section {
   --input-focus: color-mix(in srgb, var(--p) 40%, var(--bg));
 }
 
-/* Brilho de fundo na cor escolhida (fica atrás do conteúdo, só nesta página) */
-.page.custom::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--p) 22%, var(--bg)) 0%, var(--bg) 60%);
-}
 
 .color-picker {
   margin-top: 1rem;
