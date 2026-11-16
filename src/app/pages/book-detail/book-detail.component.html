@@ -124,6 +124,15 @@
       <div class="panel-block" *ngIf="vm.entry?.status === 'lido'">
         <label class="panel-label" for="date-read">{{ 'book.readOn' | t }}</label>
         <input id="date-read" type="date" [max]="today" [value]="vm.entry?.dateRead ?? ''" (change)="setDate(book, $any($event.target).value)" />
+        <p class="date-hint">
+          <ng-container *ngIf="vm.entry?.dateRead; else noDate">
+            <button type="button" class="link" (click)="setDate(book, '')">{{ 'book.noDate' | t }}</button>
+          </ng-container>
+          <ng-template #noDate>
+            {{ 'book.noDateSet' | t }}
+            <button type="button" class="link" (click)="setDate(book, today)">{{ 'book.useToday' | t }}</button>
+          </ng-template>
+        </p>
       </div>
 
       <div class="panel-block">

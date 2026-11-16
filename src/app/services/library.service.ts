@@ -70,7 +70,9 @@ export class LibraryService {
 
     const loggedReading = (patch.rating ?? 0) > 0 || !!patch.review?.trim();
     if (loggedReading && next.status !== 'lido') next.status = 'lido';
-    if (next.status === 'lido' && !next.dateRead) next.dateRead = todayIso();
+    // Ao marcar como lido, já põe a data de hoje; mas a pessoa pode apagar depois ("sem data")
+    const becameRead = next.status === 'lido' && current.status !== 'lido';
+    if (becameRead && !next.dateRead && !('dateRead' in patch)) next.dateRead = todayIso();
     if (next.status !== 'lido') next.dateRead = null;
 
     const state = { ...this.state.value };

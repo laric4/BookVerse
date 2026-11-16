@@ -141,7 +141,8 @@ export class BookDetailComponent {
   }
 
   setDate(book: Book, value: string): void {
-    this.library.update(book, { status: 'lido', dateRead: value || this.today });
+    // Vazio = lido sem data
+    this.library.update(book, { status: 'lido', dateRead: value || null });
   }
 
   saveReview(book: Book, review: string): void {
