@@ -1,14 +1,16 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { BehaviorSubject, Observable, map } from 'rxjs';
 import { FeedItem, Friend, SharedProfile } from '../models/social.model';
 import { isObject, loadJson, saveJson } from './storage';
+import { SupabaseService } from './supabase.service';
 
 const FRIENDS_KEY = 'marcador:amigos:v1';
 const LIKES_KEY = 'marcador:curtidas-resenhas:v1';
 
 /**
- * Amigos seguidos e curtidas em resenhas. Tudo local: cada amigo é uma "foto" do perfil
- * dele no momento em que compartilhou o link. Para atualizar, basta abrir um link novo.
+ * Amigos seguidos e curtidas em resenhas.
+ * Sem conta: cada amigo é uma "foto" do perfil no momento em que compartilhou o link.
+ * Com conta (Supabase): seguir fica salvo na nuvem e os perfis são recarregados com `refresh()`.
  */
 @Injectable({ providedIn: 'root' })
 export class SocialService {
@@ -29,6 +31,21 @@ export class SocialService {
         .sort((a, b) => b.entry.updatedAt.localeCompare(a.entry.updatedAt)),
     ),
   );
+
+  constructor(@Optional() private cloud?: SupabaseService) {}
+
+  /** Recarrega da nuvem os perfis e leituras de quem você segue. */
+  async refresh(): Promise<void> {
+    if (!this.cloud?.userId) return;
+    try {
+      const ids = await this.cloud.followingIds();
+      const profiles = await this.cloud.fetchProfiles(ids);
+      const followedAt = new Map(this.friends.value.map((f) => [f.id, f.followedAt]));
+      this.commitFriends(profiles.map((p) => ({ ...p, followedAt: followedAt.get(p.id) ?? new Date().toISOString() })));
+    } catch (e) {
+      console.warn('[Bookverse] Não foi possível carregar os amigos:', e);
+    }
+  }
 
   friend$(id: string): Observable<Friend | undefined> {
     return this.friends.pipe(map((fs) => fs.find((f) => f.id === id)));
@@ -56,10 +73,12 @@ export class SocialService {
     const current = this.friends.value.find((f) => f.id === profile.id);
     const friend: Friend = { ...profile, followedAt: current?.followedAt ?? new Date().toISOString() };
     this.commitFriends([...this.friends.value.filter((f) => f.id !== profile.id), friend]);
+    this.cloud?.follow(profile.id);
   }
 
   unfollow(id: string): void {
     this.commitFriends(this.friends.value.filter((f) => f.id !== id));
+    this.cloud?.unfollow(id);
   }
 
   isReviewLiked(friendId: string, bookId: string): boolean {
@@ -73,6 +92,14 @@ export class SocialService {
     else next.add(key);
     this.likes.next(next);
     saveJson(LIKES_KEY, [...next]);
+    this.cloud?.setReviewLike(friendId, bookId, next.has(key));
+  }
+
+  /** Substitui amigos e curtidas (sincronização com a nuvem / sair da conta; não grava de volta). */
+  replaceAll(friends: Friend[], likes: string[]): void {
+    this.commitFriends(friends);
+    this.likes.next(new Set(likes));
+    saveJson(LIKES_KEY, likes);
   }
 
   /** Restaura amigos e curtidas de um backup. */
@@ -86,10 +113,13 @@ export class SocialService {
       const byId = new Map(this.friends.value.map((f) => [f.id, f]));
       valid.forEach((f) => byId.set(f.id, f));
       this.commitFriends([...byId.values()]);
+      valid.forEach((f) => this.cloud?.follow(f.id));
       count = valid.length;
     }
     if (Array.isArray(likes)) {
-      const next = new Set([...this.likes.value, ...likes.filter((l): l is string => typeof l === 'string')]);
+      const incoming = likes.filter((l): l is string => typeof l === 'string' && !this.likes.value.has(l));
+      incoming.forEach((k) => this.cloud?.setReviewLike(k.slice(0, k.lastIndexOf(':')), k.slice(k.lastIndexOf(':') + 1), true));
+      const next = new Set([...this.likes.value, ...incoming]);
       this.likes.next(next);
       saveJson(LIKES_KEY, [...next]);
     }

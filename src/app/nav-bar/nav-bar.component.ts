@@ -4,6 +4,7 @@ import { Lang } from '../i18n/dictionary';
 import { I18nService } from '../i18n/i18n.service';
 import { initials } from '../models/social.model';
 import { ProfileService } from '../services/profile.service';
+import { SupabaseService } from '../services/supabase.service';
 import { ThemeService } from '../services/theme.service';
 
 @Component({
@@ -36,6 +37,7 @@ export class NavBarComponent {
     readonly i18n: I18nService,
     private profile: ProfileService,
     private theme: ThemeService,
+    readonly cloud: SupabaseService,
   ) {}
 
   toggleTheme(): void {

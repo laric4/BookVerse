@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AuthComponent } from './pages/auth/auth.component';
 import { BookDetailComponent } from './pages/book-detail/book-detail.component';
 import { DiaryComponent } from './pages/diary/diary.component';
 import { FriendComponent } from './pages/friend/friend.component';
@@ -21,6 +22,8 @@ const routes: Routes = [
   { path: 'listas', component: ListsComponent, title: 'title.lists' },
   { path: 'listas/:id', component: ListDetailComponent, title: 'title.list' },
   { path: 'perfil', component: ProfileComponent, title: 'title.profile' },
+  { path: 'entrar', component: AuthComponent, title: 'title.auth' },
+  { path: 'u/:id', component: FriendComponent, title: 'title.friend', data: { mode: 'user' } },
   { path: 'amigos', component: FriendsComponent, title: 'title.friends' },
   { path: 'amigos/:id', component: FriendComponent, title: 'title.friend', data: { mode: 'stored' } },
   { path: 'convite', component: FriendComponent, title: 'title.invite', data: { mode: 'preview' } },

@@ -9,6 +9,7 @@ import { AppComponent } from './app.component';
 import { I18nTitleStrategy } from './i18n/i18n-title.strategy';
 import { PluralPipe, TranslatePipe } from './i18n/translate.pipe';
 import { NavBarComponent } from './nav-bar/nav-bar.component';
+import { AuthComponent } from './pages/auth/auth.component';
 import { BookDetailComponent } from './pages/book-detail/book-detail.component';
 import { DiaryComponent } from './pages/diary/diary.component';
 import { FriendComponent } from './pages/friend/friend.component';
@@ -41,6 +42,7 @@ import { SpicePipe, StarsPipe } from './shared/stars.pipe';
     FriendsComponent,
     FriendComponent,
     ProfileComponent,
+    AuthComponent,
     BookCardComponent,
     StarRatingComponent,
     ReadingGoalComponent,

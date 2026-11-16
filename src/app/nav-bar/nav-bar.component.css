@@ -89,6 +89,17 @@
   color: #fff;
 }
 
+.menu a.sign-in {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.menu a.sign-in:hover {
+  filter: brightness(1.15);
+}
+
 .theme-toggle {
   width: 2rem;
   height: 2rem;
@@ -182,6 +193,12 @@
   .theme-toggle {
     align-self: flex-start;
     margin-top: 0.75rem;
+  }
+
+  .menu a.sign-in {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    padding: 0.4rem 1rem;
   }
 
   .menu a.me {

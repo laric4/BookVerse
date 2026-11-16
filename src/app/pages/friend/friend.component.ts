@@ -8,6 +8,7 @@ import { LibraryService } from '../../services/library.service';
 import { ProfileService } from '../../services/profile.service';
 import { decodeProfile } from '../../services/share-codec';
 import { SocialService } from '../../services/social.service';
+import { SupabaseService } from '../../services/supabase.service';
 
 interface FriendView {
   loading: boolean;
@@ -37,10 +38,22 @@ const EMPTY_STATS = { read: 0, thisYear: 0, reviews: 0, liked: 0 };
 })
 export class FriendComponent {
   readonly initials = initials;
-  readonly preview = this.route.snapshot.data['mode'] === 'preview';
+  readonly mode = this.route.snapshot.data['mode'] as 'preview' | 'stored' | 'user';
+  /** Página aberta por link (dá para seguir dali) */
+  readonly preview = this.mode !== 'stored';
 
   private readonly profile$: Observable<{ loading: boolean; error: string; profile: SharedProfile | null }> =
-    this.preview
+    this.mode === 'user'
+      ? this.route.paramMap.pipe(
+          switchMap((p) =>
+            from(this.cloud.enabled ? this.cloud.fetchProfiles([p.get('id') ?? '']) : Promise.resolve([])).pipe(
+              map((list) => ({ loading: false, error: list[0] ? '' : 'friend.notFound', profile: list[0] ?? null })),
+              catchError(() => of({ loading: false, error: 'friend.notFound', profile: null })),
+              startWith({ loading: true, error: '', profile: null }),
+            ),
+          ),
+        )
+      : this.mode === 'preview'
       ? this.route.fragment.pipe(
           switchMap((code) =>
             !code
@@ -101,6 +114,7 @@ export class FriendComponent {
     private library: LibraryService,
     private myProfile: ProfileService,
     private i18n: I18nService,
+    private cloud: SupabaseService,
   ) {}
 
   follow(profile: SharedProfile): void {

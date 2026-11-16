@@ -47,6 +47,7 @@
     </div>
 
     <p class="error" *ngIf="imageError" role="alert">{{ 'profile.imageError' | t }}</p>
+    <p class="uploading" *ngIf="uploading" role="status">{{ 'profile.uploading' | t }}</p>
 
     <dl class="stats">
       <div><dt>{{ 'profile.read' | t }}</dt><dd>{{ vm.stats.read }}</dd></div>
@@ -96,6 +97,20 @@
       </ul>
       <button type="button" class="btn btn-primary btn-sm" (click)="pickingFavorites = false">{{ 'profile.done' | t }}</button>
     </div>
+  </section>
+
+  <section class="account">
+    <ng-container *ngIf="cloud.user$ | async as user; else guest">
+      <p>
+        {{ 'account.signedAs' | t: { email: user.email ?? '' } }}
+        <span class="sync" [attr.data-status]="cloud.status$ | async">{{ 'sync.' + (cloud.status$ | async) | t }}</span>
+      </p>
+      <button type="button" class="btn btn-sm" (click)="signOut()">{{ 'account.signOut' | t }}</button>
+    </ng-container>
+    <ng-template #guest>
+      <p>{{ 'account.guest' | t }}</p>
+      <a class="btn btn-primary btn-sm" routerLink="/entrar">{{ 'account.signIn' | t }}</a>
+    </ng-template>
   </section>
 
   <section class="read-books">

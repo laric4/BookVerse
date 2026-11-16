@@ -1,13 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Book } from '../models/book.model';
 import { MAX_FAVORITES, Profile } from '../models/social.model';
 import { isObject, loadJson, saveJson, uid } from './storage';
+import { SupabaseService } from './supabase.service';
 
 const KEY = 'marcador:perfil:v1';
 
 function isImage(v: unknown): v is string {
-  return typeof v === 'string' && v.startsWith('data:image/');
+  return typeof v === 'string' && (v.startsWith('data:image/') || v.startsWith('https://'));
 }
 
 function isBook(v: unknown): v is Book {
@@ -19,6 +20,8 @@ export class ProfileService {
   private readonly state = new BehaviorSubject<Profile>(this.load());
   readonly profile$ = this.state.asObservable();
 
+  constructor(@Optional() private cloud?: SupabaseService) {}
+
   get value(): Profile {
     return this.state.value;
   }
@@ -27,10 +30,18 @@ export class ProfileService {
     this.commit({ ...this.state.value, ...patch });
   }
 
-  /** Foto de perfil ou banner; `null` remove. */
-  setImage(kind: 'avatar' | 'banner', dataUrl: string | null): void {
+  /**
+   * Foto de perfil ou banner; `null` remove.
+   * Com conta, a imagem vai para o Storage do Supabase e o perfil guarda só o link.
+   */
+  async setImage(kind: 'avatar' | 'banner', dataUrl: string | null): Promise<void> {
+    const previous = this.state.value[kind];
+    let value = dataUrl;
+    if (dataUrl && this.cloud?.userId) value = await this.cloud.uploadImage(kind, dataUrl, previous);
+    else if (!dataUrl) this.cloud?.removeImage(previous);
+
     const next = { ...this.state.value };
-    if (dataUrl) next[kind] = dataUrl;
+    if (value) next[kind] = value;
     else delete next[kind];
     this.commit(next);
   }
@@ -66,7 +77,8 @@ export class ProfileService {
     if (!isObject(data) || typeof data['id'] !== 'string') return false;
     const goals = isObject(data['goals']) ? (data['goals'] as Record<string, number>) : {};
     const p: Profile = {
-      id: data['id'],
+      // Com conta, o id é sempre o da conta (é por ele que os amigos te encontram)
+      id: this.cloud?.userId ?? data['id'],
       name: typeof data['name'] === 'string' ? data['name'] : '',
       bio: typeof data['bio'] === 'string' ? data['bio'] : '',
       goals,
@@ -78,9 +90,20 @@ export class ProfileService {
     return true;
   }
 
-  private commit(p: Profile): void {
+  /** Substitui o perfil (usado pela sincronização com a nuvem; não grava de volta). */
+  replace(p: Profile): void {
+    this.commit(p, false);
+  }
+
+  /** Volta a um perfil vazio (ao sair da conta). */
+  reset(): void {
+    this.commit({ id: uid(), name: '', bio: '', goals: {} }, false);
+  }
+
+  private commit(p: Profile, push = true): void {
     this.state.next(p);
     saveJson(KEY, p);
+    if (push) this.cloud?.saveProfile(p);
   }
 
   private load(): Profile {

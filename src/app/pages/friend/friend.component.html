@@ -9,11 +9,14 @@
 
   <ng-container *ngIf="vm.profile as p">
     <header class="profile">
-      <span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+      <span class="avatar" aria-hidden="true">
+        <img *ngIf="p.avatar; else noPhoto" [src]="p.avatar" alt="" />
+        <ng-template #noPhoto>{{ initials(p.name) }}</ng-template>
+      </span>
       <div class="who">
         <h1>{{ p.name }}</h1>
         <p class="bio" *ngIf="p.bio">{{ p.bio }}</p>
-        <p class="sub">{{ 'friend.sharedOn' | t: { date: sharedAt(p) } }}</p>
+        <p class="sub" *ngIf="mode === 'preview'">{{ 'friend.sharedOn' | t: { date: sharedAt(p) } }}</p>
       </div>
       <div class="follow">
         <p class="sub" *ngIf="vm.isMe">{{ 'friend.isMe' | t }}</p>
