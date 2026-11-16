@@ -16,6 +16,10 @@ create table if not exists public.profiles (
   updated_at  timestamptz not null default now()
 );
 
+-- Cor escolhida para a página de perfil (coluna nova; "if not exists" atualiza bancos antigos)
+alter table public.profiles add column if not exists accent text
+  check (accent is null or accent ~ '^#[0-9a-fA-F]{6}$');
+
 -- ---------- Estante: um registro por livro de cada pessoa ----------
 create table if not exists public.entries (
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -128,12 +132,12 @@ create trigger on_auth_user_created
 
 -- =====================================================================
 -- Fotos de perfil e banners (Storage)
--- Bucket público para leitura; cada pessoa só mexe na própria pasta (<id da conta>/...).
+-- Banners podem ser GIF animado (até 5 MB). Bucket público para leitura; cada pessoa só mexe na própria pasta (<id da conta>/...).
 -- =====================================================================
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('profile-images', 'profile-images', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do update set public = true, file_size_limit = 2097152,
-  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+values ('profile-images', 'profile-images', true, 5242880, array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do update set public = true, file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 drop policy if exists "imagens: dono lê a pasta"    on storage.objects;
 drop policy if exists "imagens: dono envia"         on storage.objects;

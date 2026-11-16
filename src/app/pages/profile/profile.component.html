@@ -1,4 +1,5 @@
 <ng-container *ngIf="vm$ | async as vm">
+<div class="page" [class.custom]="!!vm.profile.accent" [style.--p]="vm.profile.accent ?? null">
   <section class="hero-card">
     <div class="banner" [class.empty]="!vm.profile.banner" [style.background-image]="vm.profile.banner ? 'url(' + vm.profile.banner + ')' : null">
       <div class="banner-actions">
@@ -7,6 +8,7 @@
           <input #bannerInput type="file" accept="image/*" class="visually-hidden" (change)="onImage('banner', bannerInput)" />
         </label>
         <button *ngIf="vm.profile.banner" type="button" class="chip" (click)="removeImage('banner')">{{ 'profile.removeBanner' | t }}</button>
+        <button type="button" class="chip" [attr.aria-expanded]="pickingColor" (click)="pickingColor = !pickingColor">🎨 {{ 'profile.color' | t }}</button>
       </div>
     </div>
 
@@ -46,7 +48,32 @@
       </ng-template>
     </div>
 
-    <p class="error" *ngIf="imageError" role="alert">{{ 'profile.imageError' | t }}</p>
+    <div class="color-picker" *ngIf="pickingColor" role="group" [attr.aria-label]="'profile.color' | t">
+      <span class="sub">{{ 'profile.colorHint' | t }}</span>
+      <div class="swatches">
+        <button
+          *ngFor="let c of accents"
+          type="button"
+          class="swatch"
+          [style.background]="c"
+          [class.selected]="vm.profile.accent === c"
+          [attr.aria-label]="c"
+          [attr.aria-pressed]="vm.profile.accent === c"
+          (click)="setAccent(c)"
+        ></button>
+        <label class="swatch custom-color" [title]="'profile.colorCustom' | t">
+          <span aria-hidden="true">+</span>
+          <span class="visually-hidden">{{ 'profile.colorCustom' | t }}</span>
+          <input #colorInput type="color" [value]="vm.profile.accent ?? '#a3243f'" (change)="setAccent(colorInput.value)" />
+        </label>
+      </div>
+      <div class="row">
+        <button *ngIf="vm.profile.accent" type="button" class="link" (click)="setAccent(null)">{{ 'profile.colorReset' | t }}</button>
+        <button type="button" class="btn btn-sm" (click)="pickingColor = false">{{ 'profile.done' | t }}</button>
+      </div>
+    </div>
+
+    <p class="error" *ngIf="imageErrorKey" role="alert">{{ imageErrorKey | t }}</p>
     <p class="uploading" *ngIf="uploading" role="status">{{ 'profile.uploading' | t }}</p>
 
     <dl class="stats">
@@ -123,4 +150,5 @@
       <app-book-card *ngFor="let e of vm.read" [book]="e.book" [entry]="e"></app-book-card>
     </div>
   </section>
+</div>
 </ng-container>

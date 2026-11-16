@@ -49,6 +49,7 @@ function cleanDescription(raw: WorkResponse['description']): string {
 @Injectable({ providedIn: 'root' })
 export class OpenLibraryService {
   private trending$?: Observable<Book[]>;
+  private readonly subjects = new Map<string, Observable<Book[]>>();
 
   constructor(private http: HttpClient) {}
 
@@ -73,6 +74,24 @@ export class OpenLibraryService {
         shareReplay(1),
       );
     return this.trending$;
+  }
+
+  /** Os livros mais lidos de um assunto (ex.: "dark romance"), cacheado durante a sessão. */
+  bySubject(subject: string, limit = 24): Observable<Book[]> {
+    let cached = this.subjects.get(subject);
+    if (!cached) {
+      const params = new HttpParams()
+        .set('q', `subject:"${subject}"`)
+        .set('sort', 'readinglog')
+        .set('limit', limit)
+        .set('fields', SEARCH_FIELDS);
+      cached = this.http.get<{ docs: SearchDoc[] }>(`${API}/search.json`, { params }).pipe(
+        map((r) => r.docs.filter((d) => d.key.startsWith('/works/')).map(toBook)),
+        shareReplay(1),
+      );
+      this.subjects.set(subject, cached);
+    }
+    return cached;
   }
 
   details(id: string): Observable<BookDetails> {

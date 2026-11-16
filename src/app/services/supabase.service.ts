@@ -18,6 +18,8 @@ interface ProfileRow {
   banner_url: string | null;
   goals: Record<string, number>;
   favorites: Book[];
+  /** Cor do perfil (#rrggbb); coluna adicionada depois, pode não existir em bancos antigos */
+  accent?: string | null;
   updated_at: string;
 }
 
@@ -295,7 +297,17 @@ export class SupabaseService {
     // Imagens só vão para o banco quando já estão no Storage (link http)
     if (!p.avatar || p.avatar.startsWith('http')) row.avatar_url = p.avatar ?? null;
     if (!p.banner || p.banner.startsWith('http')) row.banner_url = p.banner ?? null;
-    this.run(this.db.from('profiles').upsert(row));
+    row.accent = p.accent ?? null;
+    // Se o banco ainda não tem a coluna "accent" (schema.sql antigo), salva o resto mesmo assim
+    const save = async () => {
+      const res = await this.db.from('profiles').upsert(row);
+      if (res.error && /accent/i.test(res.error.message)) {
+        const { accent: _ignored, ...rest } = row;
+        return this.db.from('profiles').upsert(rest);
+      }
+      return res;
+    };
+    this.run(save());
   }
 
   /** Envia a imagem (data URL) para o Storage e devolve o link público. */
@@ -303,8 +315,10 @@ export class SupabaseService {
     const uid = this.userId;
     if (!uid) throw new Error('not signed in');
     const blob = await (await fetch(dataUrl)).blob();
-    const path = `${uid}/${kind}-${Date.now()}.jpg`;
-    const { error } = await this.db.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    const type = /^data:(image\/(?:jpeg|png|webp|gif))/.exec(dataUrl)?.[1] ?? 'image/jpeg';
+    const ext = type === 'image/jpeg' ? 'jpg' : type.split('/')[1];
+    const path = `${uid}/${kind}-${Date.now()}.${ext}`;
+    const { error } = await this.db.storage.from(BUCKET).upload(path, blob, { contentType: type, cacheControl: '31536000' });
     if (error) throw error;
     this.removeImage(previousUrl);
     return this.db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
