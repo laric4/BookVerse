@@ -1,5 +1,5 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { TitleStrategy } from '@angular/router';
@@ -53,5 +53,10 @@ import { SpicePipe, StarsPipe } from './shared/stars.pipe';
         TranslatePipe,
         PluralPipe,
     ],
-    bootstrap: [AppComponent], imports: [BrowserModule, ReactiveFormsModule, AppRoutingModule], providers: [{ provide: TitleStrategy, useClass: I18nTitleStrategy }, provideHttpClient(withInterceptorsFromDi())] })
+    bootstrap: [AppComponent], imports: [BrowserModule, ReactiveFormsModule, AppRoutingModule], providers: [
+        // O app atualiza a tela via zone.js (o padrão do Angular 21+ é sem zone)
+        provideZoneChangeDetection(),
+        { provide: TitleStrategy, useClass: I18nTitleStrategy },
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class AppModule {}
