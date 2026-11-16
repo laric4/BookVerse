@@ -4,7 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Book, LibraryEntry } from '../models/book.model';
 import { BookList } from '../models/list.model';
-import { FriendEntry, Profile, SharedProfile } from '../models/social.model';
+import { FriendEntry, PersonResult, Profile, SharedProfile } from '../models/social.model';
 
 const BUCKET = 'profile-images';
 
@@ -18,6 +18,7 @@ interface ProfileRow {
   banner_url: string | null;
   goals: Record<string, number>;
   favorites: Book[];
+  username?: string | null;
   /** Cor do perfil (#rrggbb); coluna adicionada depois, pode não existir em bancos antigos */
   accent?: string | null;
   updated_at: string;
@@ -92,6 +93,13 @@ export interface RemoteData {
  * Conexão com o Supabase: login e leitura/gravação dos dados na nuvem.
  * Se o environment não tiver URL/chave, tudo aqui vira "desligado" e o app usa só o navegador.
  */
+function rank(p: { username?: string; name: string }, term: string): number {
+  if (p.username === term) return 0;
+  if (p.username?.startsWith(term)) return 1;
+  if (p.name.toLowerCase().startsWith(term)) return 2;
+  return 3;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SupabaseService {
   readonly client: SupabaseClient | null;
@@ -138,11 +146,11 @@ export class SupabaseService {
 
   // ---------------------------------------------------------------- login
 
-  async signUp(email: string, password: string, name: string): Promise<{ error: AuthError | null; needsConfirmation: boolean }> {
+  async signUp(email: string, password: string, name: string, username: string): Promise<{ error: AuthError | null; needsConfirmation: boolean }> {
     const { data, error } = await this.db.auth.signUp({
       email,
       password,
-      options: { data: { name }, emailRedirectTo: location.origin + '/perfil' },
+      options: { data: { name, username }, emailRedirectTo: location.origin + '/perfil' },
     });
     return { error, needsConfirmation: !error && !data.session };
   }
@@ -197,7 +205,7 @@ export class SupabaseService {
   async fetchProfiles(ids: string[]): Promise<SharedProfile[]> {
     if (!ids.length) return [];
     const [profiles, entries] = await Promise.all([
-      this.db.from('profiles').select('id, name, bio, avatar_url, updated_at').in('id', ids),
+      this.db.from('profiles').select('id, name, username, bio, avatar_url, updated_at').in('id', ids),
       this.db
         .from('entries')
         .select('user_id, book, status, rating, liked, spice, review, date_read, updated_at')
@@ -208,9 +216,10 @@ export class SupabaseService {
     if (profiles.error) throw profiles.error;
     if (entries.error) throw entries.error;
     const rows = entries.data as Pick<EntryRow, 'user_id' | 'book' | 'status' | 'rating' | 'liked' | 'spice' | 'review' | 'date_read' | 'updated_at'>[];
-    return (profiles.data as Pick<ProfileRow, 'id' | 'name' | 'bio' | 'avatar_url' | 'updated_at'>[]).map((p) => ({
+    return (profiles.data as Pick<ProfileRow, 'id' | 'name' | 'username' | 'bio' | 'avatar_url' | 'updated_at'>[]).map((p) => ({
       id: p.id,
-      name: p.name || 'Leitor anônimo',
+      name: p.name || (p.username ? '@' + p.username : 'Leitor anônimo'),
+      username: p.username ?? undefined,
       bio: p.bio,
       avatar: p.avatar_url ?? undefined,
       sharedAt: iso(p.updated_at),
@@ -229,6 +238,49 @@ export class SupabaseService {
           }),
         ),
     }));
+  }
+
+  /** Procura pessoas pelo @ ou pelo nome (não inclui você). */
+  async searchPeople(query: string): Promise<PersonResult[]> {
+    // Só caracteres seguros para o filtro da API (vírgulas, parênteses e % quebrariam a consulta)
+    const term = query.trim().replace(/^@+/, '').replace(/[^\p{L}\p{N} _.'-]/gu, '').slice(0, 40);
+    if (term.length < 2) return [];
+    let req = this.db
+      .from('profiles')
+      .select('id, name, username, bio, avatar_url')
+      .or(`username.ilike."%${term.toLowerCase()}%",name.ilike."%${term}%"`)
+      .limit(20);
+    if (this.userId) req = req.neq('id', this.userId);
+    const { data, error } = await req;
+    if (error) throw error;
+    const lower = term.toLowerCase();
+    return (data as Pick<ProfileRow, 'id' | 'name' | 'username' | 'bio' | 'avatar_url'>[])
+      .map((p) => ({
+        id: p.id,
+        name: p.name || (p.username ? '@' + p.username : 'Leitor anônimo'),
+        username: p.username ?? undefined,
+        bio: p.bio,
+        avatar: p.avatar_url ?? undefined,
+      }))
+      // Quem tem o @ exatamente igual ou começando pelo termo aparece primeiro
+      .sort((a, b) => rank(a, lower) - rank(b, lower) || a.name.localeCompare(b.name, 'pt-BR'));
+  }
+
+  /** true se ninguém usa esse @ ainda. */
+  async usernameAvailable(username: string): Promise<boolean> {
+    const { data, error } = await this.db.from('profiles').select('id').eq('username', username).maybeSingle();
+    if (error) throw error;
+    return !data || (data as { id: string }).id === this.userId;
+  }
+
+  /** Grava o seu @. 'taken' = outra pessoa já usa. */
+  async setUsername(username: string | null): Promise<'ok' | 'taken' | 'error'> {
+    const uid = this.userId;
+    if (!uid) return 'error';
+    const { error } = await this.db.from('profiles').update({ username }).eq('id', uid);
+    if (!error) return 'ok';
+    console.warn('[Bookverse] Falha ao salvar o nome de usuário:', error);
+    return error.code === '23505' ? 'taken' : 'error';
   }
 
   // ---------------------------------------------------------------- escrita

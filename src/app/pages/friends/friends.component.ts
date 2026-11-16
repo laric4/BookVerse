@@ -1,12 +1,18 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
-import { map } from 'rxjs';
-import { initials } from '../../models/social.model';
-import { LibraryService } from '../../services/library.service';
+import { FormControl } from '@angular/forms';
+import { Observable, catchError, debounceTime, distinctUntilChanged, from, map, of, startWith, switchMap } from 'rxjs';
+import { PersonResult, initials } from '../../models/social.model';
 import { ProfileService } from '../../services/profile.service';
-import { encodeProfile } from '../../services/share-codec';
 import { SocialService } from '../../services/social.service';
 import { SupabaseService } from '../../services/supabase.service';
+
+interface SearchView {
+  /** Termo curto demais: não mostra nada */
+  idle: boolean;
+  loading: boolean;
+  error: boolean;
+  people: PersonResult[];
+}
 
 @Component({
     selector: 'app-friends',
@@ -21,70 +27,53 @@ export class FriendsComponent {
   readonly friends$ = this.social.friends$;
   readonly feed$ = this.social.feed$.pipe(map((items) => items.slice(0, 40)));
 
-  editingProfile = false;
-  shareLink = '';
-  /** Chaves de tradução das mensagens */
-  shareMessage = '';
-  addError = '';
+  readonly search = new FormControl('', { nonNullable: true });
+  /** Quem está sendo seguido agora (mostra "…" no botão) */
+  busyId = '';
+
+  /** Procura pessoas pelo @ ou pelo nome enquanto digita. */
+  readonly results$: Observable<SearchView> = this.search.valueChanges.pipe(
+    map((q) => q.trim()),
+    debounceTime(300),
+    distinctUntilChanged(),
+    switchMap((q): Observable<SearchView> => {
+      if (q.replace(/^@+/, '').length < 2) return of({ idle: true, loading: false, error: false, people: [] });
+      return from(this.cloud.searchPeople(q)).pipe(
+        map((people): SearchView => ({ idle: false, loading: false, error: false, people })),
+        catchError(() => of<SearchView>({ idle: false, loading: false, error: true, people: [] })),
+        startWith<SearchView>({ idle: false, loading: true, error: false, people: [] }),
+      );
+    }),
+    startWith<SearchView>({ idle: true, loading: false, error: false, people: [] }),
+  );
 
   constructor(
     private profile: ProfileService,
-    private library: LibraryService,
     private social: SocialService,
-    private router: Router,
-    private cloud: SupabaseService,
+    readonly cloud: SupabaseService,
   ) {
     // Com conta, traz as leituras mais recentes de quem você segue
     void this.social.refresh();
   }
 
-  saveProfile(name: string, bio: string): void {
-    this.profile.update({ name: name.trim(), bio: bio.trim() });
-    this.editingProfile = false;
-    this.shareLink = '';
+  isFollowing(id: string): boolean {
+    return this.social.isFollowing(id);
   }
 
-  async generateLink(): Promise<void> {
-    if (!this.profile.value.name.trim()) {
-      this.editingProfile = true;
-      this.shareMessage = 'friends.needName';
-      return;
-    }
-    // Com conta, o link aponta para o perfil na nuvem (sempre atualizado); sem conta, leva uma cópia da estante
-    if (this.cloud.userId) {
-      this.shareLink = `${location.origin}/u/${this.cloud.userId}`;
-    } else {
-      const code = await encodeProfile(this.profile.value, this.library.all());
-      this.shareLink = `${location.origin}/convite#${code}`;
-    }
-    this.shareMessage = '';
-  }
-
-  async copy(input: HTMLInputElement): Promise<void> {
+  /** Segue alguém da busca: carrega a estante da pessoa e já mostra no feed. */
+  async follow(person: PersonResult): Promise<void> {
+    this.busyId = person.id;
     try {
-      await navigator.clipboard.writeText(this.shareLink);
-    } catch {
-      input.select();
-      document.execCommand('copy');
+      const [profile] = await this.cloud.fetchProfiles([person.id]);
+      if (profile) this.social.follow(profile);
+    } catch (e) {
+      console.warn('[Bookverse] Não foi possível seguir:', e);
+    } finally {
+      this.busyId = '';
     }
-    this.shareMessage = 'friends.copied';
   }
 
-  /** Aceita o link inteiro ou só o código depois do "#". */
-  openFriendLink(value: string): void {
-    const raw = value.trim();
-    const user = raw.match(/\/u\/([0-9a-f-]{36})/i);
-    if (user) {
-      this.addError = '';
-      this.router.navigate(['/u', user[1]]);
-      return;
-    }
-    const code = raw.includes('#') ? raw.slice(raw.indexOf('#') + 1) : raw;
-    if (code.length < 20) {
-      this.addError = 'friends.badLink';
-      return;
-    }
-    this.addError = '';
-    this.router.navigate(['/convite'], { fragment: code });
+  unfollow(person: PersonResult): void {
+    this.social.unfollow(person.id);
   }
 }

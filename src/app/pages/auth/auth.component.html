@@ -21,10 +21,28 @@
 
       <p class="sub lead">{{ 'auth.lead' | t }}</p>
 
-      <form class="form" (submit)="$event.preventDefault(); submit(email.value, password.value, name.value)">
+      <form class="form" (submit)="$event.preventDefault(); submit(email.value, password.value, name.value, username.value)">
         <label [hidden]="mode !== 'criar'">
           {{ 'auth.name' | t }}
-          <input #name autocomplete="nickname" maxlength="40" />
+          <input #name autocomplete="name" maxlength="40" />
+        </label>
+        <label [hidden]="mode !== 'criar'">
+          {{ 'username.label' | t }}
+          <span class="at-field">
+            <span class="at" aria-hidden="true">@</span>
+            <input
+              #username
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="21"
+              [required]="mode === 'criar'"
+              (input)="usernameTyped$.next(username.value)"
+            />
+          </span>
+          <span class="hint" [attr.data-status]="usernameStatus" aria-live="polite">
+            {{ (usernameStatus ? 'username.' + usernameStatus : 'username.rules') | t }}
+          </span>
         </label>
         <label>
           {{ 'auth.email' | t }}

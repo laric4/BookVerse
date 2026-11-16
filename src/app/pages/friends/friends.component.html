@@ -14,53 +14,73 @@
   </section>
 
   <aside class="side">
-    <section class="card" *ngIf="profile$ | async as p">
-      <h2>{{ 'friends.yourProfile' | t }}</h2>
-      <ng-container *ngIf="!editingProfile; else editProfile">
-        <div class="me">
-          <a class="avatar" routerLink="/perfil" [attr.aria-label]="'nav.profile' | t">
-            <img *ngIf="p.avatar; else noPhoto" [src]="p.avatar" alt="" />
-            <ng-template #noPhoto>{{ initials(p.name) }}</ng-template>
-          </a>
-          <div>
-            <strong>{{ p.name || ('friends.noName' | t) }}</strong>
-            <p class="sub" *ngIf="p.bio">{{ p.bio }}</p>
-          </div>
-        </div>
-        <button type="button" class="link edit" (click)="editingProfile = true">{{ 'friends.editProfile' | t }}</button>
-        · <a class="link edit" routerLink="/perfil">{{ 'profile.title' | t }} →</a>
+    <section class="card find">
+      <h2>{{ 'friends.find' | t }}</h2>
+      <ng-container *ngIf="cloud.user$ | async; else needAccount">
+        <input
+          type="search"
+          [formControl]="search"
+          [placeholder]="'friends.searchPlaceholder' | t"
+          [attr.aria-label]="'friends.searchPlaceholder' | t"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <ng-container *ngIf="results$ | async as res">
+          <p class="sub" *ngIf="res.idle">{{ 'friends.searchHint' | t }}</p>
+          <p class="sub" *ngIf="res.loading">{{ 'friends.searching' | t }}</p>
+          <p class="error" *ngIf="res.error" role="alert">{{ 'friends.searchError' | t }}</p>
+          <p class="sub" *ngIf="!res.idle && !res.loading && !res.error && !res.people.length">{{ 'friends.noPeople' | t }}</p>
+          <ul class="people" *ngIf="res.people.length">
+            <li *ngFor="let person of res.people">
+              <a class="who" [routerLink]="['/u', person.id]">
+                <span class="avatar small" aria-hidden="true">
+                  <img *ngIf="person.avatar; else noPhoto" [src]="person.avatar" alt="" />
+                  <ng-template #noPhoto>{{ initials(person.name) }}</ng-template>
+                </span>
+                <span class="names">
+                  <strong>{{ person.name }}</strong>
+                  <span class="sub" *ngIf="person.username">@{{ person.username }}</span>
+                </span>
+              </a>
+              <button
+                *ngIf="!isFollowing(person.id); else followingBtn"
+                type="button"
+                class="btn btn-primary btn-sm"
+                [disabled]="busyId === person.id"
+                (click)="follow(person)"
+              >
+                {{ (busyId === person.id ? 'common.loading' : 'friends.follow') | t }}
+              </button>
+              <ng-template #followingBtn>
+                <button type="button" class="btn btn-sm" (click)="unfollow(person)">{{ 'friends.followingBtn' | t }}</button>
+              </ng-template>
+            </li>
+          </ul>
+        </ng-container>
       </ng-container>
-      <ng-template #editProfile>
-        <form class="form" (submit)="$event.preventDefault(); saveProfile(name.value, bio.value)">
-          <label>{{ 'friends.name' | t }} <input #name [value]="p.name" maxlength="40" required /></label>
-          <label>{{ 'friends.bio' | t }} <textarea #bio rows="2" maxlength="160" [value]="p.bio"></textarea></label>
-          <div class="row">
-            <button class="btn btn-primary btn-sm" type="submit">{{ 'common.save' | t }}</button>
-            <button class="btn btn-sm" type="button" (click)="editingProfile = false">{{ 'common.cancel' | t }}</button>
-          </div>
-        </form>
+      <ng-template #needAccount>
+        <p class="sub">{{ 'friends.needAccount' | t }}</p>
+        <a class="btn btn-primary btn-sm" routerLink="/entrar">{{ 'account.signIn' | t }}</a>
       </ng-template>
-
-      <div class="share">
-        <p class="sub">{{ 'friends.shareText' | t }}</p>
-        <button type="button" class="btn btn-sm" (click)="generateLink()">
-          {{ (shareLink ? 'friends.regenerate' : 'friends.generate') | t }}
-        </button>
-        <div class="row" *ngIf="shareLink">
-          <input #linkInput readonly [value]="shareLink" [attr.aria-label]="'friends.yourLink' | t" (focus)="linkInput.select()" />
-          <button type="button" class="btn btn-primary btn-sm" (click)="copy(linkInput)">{{ 'friends.copy' | t }}</button>
-        </div>
-        <p class="msg" role="status"><ng-container *ngIf="shareMessage">{{ shareMessage | t }}</ng-container></p>
-      </div>
     </section>
 
-    <section class="card">
-      <h2>{{ 'friends.followSomeone' | t }}</h2>
-      <form class="row" (submit)="$event.preventDefault(); openFriendLink(friendLink.value)">
-        <input #friendLink [placeholder]="'friends.pasteLink' | t" [attr.aria-label]="'friends.pasteLink' | t" />
-        <button class="btn btn-sm" type="submit">{{ 'friends.open' | t }}</button>
-      </form>
-      <p class="error" *ngIf="addError" role="alert">{{ addError | t }}</p>
+    <section class="card" *ngIf="profile$ | async as p">
+      <h2>{{ 'friends.yourProfile' | t }}</h2>
+      <a class="me" routerLink="/perfil">
+        <span class="avatar" aria-hidden="true">
+          <img *ngIf="p.avatar; else noMyPhoto" [src]="p.avatar" alt="" />
+          <ng-template #noMyPhoto>{{ initials(p.name) }}</ng-template>
+        </span>
+        <span class="names">
+          <strong>{{ p.name || ('friends.noName' | t) }}</strong>
+          <span class="sub" *ngIf="p.username">@{{ p.username }}</span>
+        </span>
+      </a>
+      <p class="sub notice-at" *ngIf="!p.username && (cloud.user$ | async)">
+        {{ 'friends.pickUsername' | t }}
+        <a class="edit" routerLink="/perfil" [queryParams]="{ editar: 1 }">{{ 'nav.editProfile' | t }} →</a>
+      </p>
     </section>
 
     <section class="card" *ngIf="friends$ | async as friends">
@@ -75,7 +95,9 @@
             </span>
             <span>
               {{ f.name }}
-              <span class="sub">{{ 'common.books' | tp: f.entries.length }}</span>
+              <span class="sub">
+                <ng-container *ngIf="f.username">@{{ f.username }} · </ng-container>{{ 'common.books' | tp: f.entries.length }}
+              </span>
             </span>
           </a>
         </li>

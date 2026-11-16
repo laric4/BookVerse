@@ -154,3 +154,52 @@
     order: -1;
   }
 }
+
+/* ---------- Encontrar pessoas ---------- */
+.find input[type='search'] {
+  width: 100%;
+  margin-bottom: 0.6rem;
+}
+
+.people {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.people .who,
+a.me {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.names strong,
+.names .sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.people .btn {
+  flex: none;
+}
+
+.notice-at {
+  margin-top: 0.75rem;
+}

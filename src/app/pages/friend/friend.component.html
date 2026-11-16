@@ -15,6 +15,7 @@
       </span>
       <div class="who">
         <h1>{{ p.name }}</h1>
+        <p class="sub handle" *ngIf="p.username">@{{ p.username }}</p>
         <p class="bio" *ngIf="p.bio">{{ p.bio }}</p>
         <p class="sub" *ngIf="mode === 'preview'">{{ 'friend.sharedOn' | t: { date: sharedAt(p) } }}</p>
       </div>
