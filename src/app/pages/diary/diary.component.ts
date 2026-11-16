@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { map } from 'rxjs';
 import { I18nService } from '../../i18n/i18n.service';
 import { LibraryEntry, coverUrl } from '../../models/book.model';
@@ -14,6 +14,7 @@ interface DiaryMonth {
     selector: 'app-diary',
     templateUrl: './diary.component.html',
     styleUrls: ['./diary.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DiaryComponent {

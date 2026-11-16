@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, catchError, combineLatest, from, map, of, startWith, switchMap } from 'rxjs';
@@ -35,6 +35,7 @@ const EMPTY_STATS = { read: 0, thisYear: 0, reviews: 0, liked: 0 };
     selector: 'app-friend',
     templateUrl: './friend.component.html',
     styleUrls: ['./friend.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FriendComponent {

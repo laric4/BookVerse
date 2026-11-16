@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '../../i18n/i18n.service';
 import { coverUrl } from '../../models/book.model';
 import { FeedItem } from '../../models/social.model';
@@ -9,6 +9,7 @@ import { SocialService } from '../../services/social.service';
     selector: 'app-review-card',
     templateUrl: './review-card.component.html',
     styleUrls: ['./review-card.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ReviewCardComponent {

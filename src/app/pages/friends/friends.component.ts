@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { map } from 'rxjs';
 import { initials } from '../../models/social.model';
@@ -12,6 +12,7 @@ import { SupabaseService } from '../../services/supabase.service';
     selector: 'app-friends',
     templateUrl: './friends.component.html',
     styleUrls: ['./friends.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FriendsComponent {

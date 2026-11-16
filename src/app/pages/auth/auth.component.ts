@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthError } from '@supabase/supabase-js';
 import { SupabaseService } from '../../services/supabase.service';
@@ -21,6 +21,7 @@ function errorKey(error: AuthError): string {
     selector: 'app-auth',
     templateUrl: './auth.component.html',
     styleUrls: ['./auth.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AuthComponent {

@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
@@ -57,6 +57,6 @@ import { SpicePipe, StarsPipe } from './shared/stars.pipe';
         // O app atualiza a tela via zone.js (o padrão do Angular 21+ é sem zone)
         provideZoneChangeDetection(),
         { provide: TitleStrategy, useClass: I18nTitleStrategy },
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
     ] })
 export class AppModule {}

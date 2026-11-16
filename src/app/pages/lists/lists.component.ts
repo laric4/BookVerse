@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { coverUrl } from '../../models/book.model';
 import { BookList } from '../../models/list.model';
@@ -8,6 +8,7 @@ import { ListsService } from '../../services/lists.service';
     selector: 'app-lists',
     templateUrl: './lists.component.html',
     styleUrls: ['./lists.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ListsComponent {

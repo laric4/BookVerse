@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { combineLatest, map } from 'rxjs';
 import { LibraryService } from '../../services/library.service';
 import { ProfileService } from '../../services/profile.service';
@@ -14,6 +14,7 @@ interface Pace {
     selector: 'app-reading-goal',
     templateUrl: './reading-goal.component.html',
     styleUrls: ['./reading-goal.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ReadingGoalComponent {

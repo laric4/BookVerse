@@ -1,10 +1,11 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Book, LibraryEntry, coverUrl } from '../../models/book.model';
 
 @Component({
     selector: 'app-book-card',
     templateUrl: './book-card.component.html',
     styleUrls: ['./book-card.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class BookCardComponent implements OnChanges {

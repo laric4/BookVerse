@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, combineLatest, map } from 'rxjs';
 import { LibraryEntry } from '../../models/book.model';
@@ -42,6 +42,7 @@ const SORTERS: Record<SortKey, (a: LibraryEntry, b: LibraryEntry) => number> = {
     selector: 'app-shelf',
     templateUrl: './shelf.component.html',
     styleUrls: ['./shelf.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ShelfComponent {
