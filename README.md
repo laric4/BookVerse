@@ -5,7 +5,7 @@ Bookverse é um diário de leituras inspirado no Letterboxd, só que para livros
 - **busca livros** no acervo da [Open Library](https://openlibrary.org);
 - marca cada livro como **Quero ler**, **Lendo** ou **Lido**;
 - dá **nota de 0,5 a 5 estrelas**, **curte** e escreve **resenha**;
-- indica, se quiser, o **nível de pimenta 🌶️** do livro (de 1 a 5);
+- indica, se quiser, o **nível de picante 🌶️** do livro (de 1 a 5);
 - acompanha uma **estante** com estatísticas e um **diário** organizado por mês;
 - monta **listas personalizadas**, inclusive em formato de ranking;
 - define uma **meta anual de leitura** e vê se está no ritmo;
