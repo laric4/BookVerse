@@ -65,7 +65,7 @@
         >{{ 'nav.signIn' | t }}</a
       >
       <a
-        *ngIf="profile$ | async as p"
+        *ngIf="(cloud.user$ | async) && (profile$ | async) as p"
         class="me"
         routerLink="/perfil"
         routerLinkActive="active"
