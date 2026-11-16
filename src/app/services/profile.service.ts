@@ -1,7 +1,7 @@
 import { Injectable, Optional } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Book } from '../models/book.model';
-import { MAX_FAVORITES, Profile } from '../models/social.model';
+import { MAX_FAVORITES, Profile, USERNAME_PATTERN, normalizeUsername } from '../models/social.model';
 import { isObject, loadJson, saveJson, uid } from './storage';
 import { SupabaseService } from './supabase.service';
 
@@ -32,6 +32,21 @@ export class ProfileService {
 
   update(patch: Partial<Pick<Profile, 'name' | 'bio'>>): void {
     this.commit({ ...this.state.value, ...patch });
+  }
+
+  /**
+   * Troca o @ (precisa de conta). Retorna a chave de erro do dicionário, ou '' se deu certo.
+   */
+  async setUsername(raw: string): Promise<string> {
+    const username = normalizeUsername(raw);
+    if (username === (this.state.value.username ?? '')) return '';
+    if (!this.cloud?.userId) return 'username.needAccount';
+    if (!USERNAME_PATTERN.test(username)) return 'username.invalid';
+    const result = await this.cloud.setUsername(username);
+    if (result === 'taken') return 'username.taken';
+    if (result === 'error') return 'username.error';
+    this.commit({ ...this.state.value, username }, false);
+    return '';
   }
 
   /** Cor da página de perfil; `null` volta para a cor padrão do site. */
@@ -98,6 +113,7 @@ export class ProfileService {
     if (isImage(data['avatar'])) p.avatar = data['avatar'];
     if (isImage(data['banner'])) p.banner = data['banner'];
     if (isColor(data['accent'])) p.accent = data['accent'];
+    if (typeof data['username'] === 'string' && USERNAME_PATTERN.test(data['username'])) p.username = data['username'];
     if (Array.isArray(data['favorites'])) p.favorites = data['favorites'].filter(isBook).slice(0, MAX_FAVORITES);
     this.commit(p);
     return true;

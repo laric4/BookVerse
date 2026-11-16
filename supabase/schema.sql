@@ -20,6 +20,14 @@ create table if not exists public.profiles (
 alter table public.profiles add column if not exists accent text
   check (accent is null or accent ~ '^#[0-9a-fA-F]{6}$');
 
+-- Nome de usuário (@): único, minúsculo, 3 a 20 letras/números/_/. — é por ele que os amigos te acham
+alter table public.profiles add column if not exists username text;
+alter table public.profiles drop constraint if exists profiles_username_format;
+alter table public.profiles add constraint profiles_username_format
+  check (username is null or username ~ '^[a-z0-9_.]{3,20}$');
+create unique index if not exists profiles_username_key on public.profiles (username);
+create index if not exists profiles_name_idx on public.profiles (lower(name));
+
 -- ---------- Estante: um registro por livro de cada pessoa ----------
 create table if not exists public.entries (
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -117,10 +125,23 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  wanted text := lower(trim(coalesce(new.raw_user_meta_data ->> 'username', '')));
+  display text := left(coalesce(new.raw_user_meta_data ->> 'name', ''), 40);
 begin
-  insert into public.profiles (id, name)
-  values (new.id, left(coalesce(new.raw_user_meta_data ->> 'name', ''), 40))
-  on conflict (id) do nothing;
+  if wanted !~ '^[a-z0-9_.]{3,20}$' then
+    wanted := null;
+  end if;
+  begin
+    insert into public.profiles (id, name, username)
+    values (new.id, display, wanted)
+    on conflict (id) do nothing;
+  exception when unique_violation then
+    -- O @ foi pego por outra pessoa no mesmo instante: cria sem @ (dá para escolher outro no perfil)
+    insert into public.profiles (id, name)
+    values (new.id, display)
+    on conflict (id) do nothing;
+  end;
   return new;
 end;
 $$;

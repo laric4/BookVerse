@@ -13,11 +13,30 @@ export interface Profile {
   banner?: string;
   /** Livros favoritos escolhidos pelo usuário, na ordem em que aparecem. */
   favorites?: Book[];
+  /** Nome de usuário único (sem o @), usado para os amigos te acharem */
+  username?: string;
   /** Cor escolhida para a página de perfil (#rrggbb). Só muda o perfil, não o resto do site. */
   accent?: string;
 }
 
 export const MAX_FAVORITES = 6;
+
+/** Regras do @: 3 a 20 caracteres, só letras minúsculas sem acento, números, _ e . */
+export const USERNAME_PATTERN = /^[a-z0-9_.]{3,20}$/;
+
+/** Tira o @ da frente, espaços e deixa minúsculo. */
+export function normalizeUsername(value: string): string {
+  return value.trim().replace(/^@+/, '').toLowerCase();
+}
+
+/** Resultado da busca de pessoas. */
+export interface PersonResult {
+  id: string;
+  name: string;
+  username?: string;
+  avatar?: string;
+  bio: string;
+}
 
 export type FriendEntry = Pick<
   LibraryEntry,
@@ -31,6 +50,8 @@ export interface SharedProfile {
   bio: string;
   /** Link da foto de perfil (só em perfis vindos da nuvem). */
   avatar?: string;
+  /** @ da pessoa (só em perfis vindos da nuvem). */
+  username?: string;
   entries: FriendEntry[];
   sharedAt: string;
 }

@@ -30,19 +30,38 @@
 
       <div class="who" *ngIf="!editing; else editForm">
         <h1 class="script-name">{{ vm.profile.name || ('profile.noName' | t) }}</h1>
+        <p class="handle" *ngIf="vm.profile.username">@{{ vm.profile.username }}</p>
         <p class="bio" *ngIf="vm.profile.bio; else noBio">{{ vm.profile.bio }}</p>
         <ng-template #noBio><p class="bio muted">{{ 'profile.noBio' | t }}</p></ng-template>
       </div>
 
       <ng-template #editForm>
-        <form class="who form" (submit)="$event.preventDefault(); saveProfile(name.value, bio.value)">
+        <form class="who form" (submit)="$event.preventDefault(); saveProfile(name.value, bio.value, username.value)">
           <label>{{ 'profile.name' | t }} <input #name [value]="vm.profile.name" maxlength="40" /></label>
+          <label>
+            {{ 'username.label' | t }}
+            <span class="at-field">
+              <span class="at" aria-hidden="true">@</span>
+              <input
+                #username
+                [value]="vm.profile.username ?? ''"
+                autocapitalize="none"
+                spellcheck="false"
+                maxlength="21"
+                (input)="usernameTyped$.next(username.value)"
+              />
+            </span>
+            <span class="hint" [attr.data-status]="usernameStatus" aria-live="polite">
+              {{ (usernameStatus ? 'username.' + usernameStatus : vm.profile.username ? 'username.rules' : 'username.missing') | t }}
+            </span>
+          </label>
           <label>
             {{ 'profile.bio' | t }}
             <textarea #bio rows="3" maxlength="300" [value]="vm.profile.bio" [placeholder]="'profile.bioPlaceholder' | t"></textarea>
           </label>
+          <p class="error-inline" *ngIf="saveError" role="alert">{{ saveError | t }}</p>
           <div class="row">
-            <button class="btn btn-primary btn-sm" type="submit">{{ 'common.save' | t }}</button>
+            <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving">{{ 'common.save' | t }}</button>
             <button class="btn btn-sm" type="button" (click)="closeEditor()">{{ 'common.cancel' | t }}</button>
           </div>
         </form>

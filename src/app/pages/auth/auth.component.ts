@@ -1,7 +1,11 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthError } from '@supabase/supabase-js';
+import { Subject } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { USERNAME_PATTERN, normalizeUsername } from '../../models/social.model';
 import { SupabaseService } from '../../services/supabase.service';
+import { UsernameStatus, usernameStatus$ } from '../../shared/username-status';
 
 type Mode = 'entrar' | 'criar' | 'link';
 
@@ -28,6 +32,8 @@ export class AuthComponent {
   mode: Mode = 'entrar';
   busy = false;
   showPassword = false;
+  readonly usernameTyped$ = new Subject<string>();
+  usernameStatus: UsernameStatus = '';
   /** Chave de tradução da mensagem */
   error = '';
   errorDetail = '';
@@ -36,25 +42,38 @@ export class AuthComponent {
   constructor(
     readonly cloud: SupabaseService,
     private router: Router,
-  ) {}
+  ) {
+    usernameStatus$(this.usernameTyped$, cloud)
+      .pipe(takeUntilDestroyed())
+      .subscribe((s) => (this.usernameStatus = s));
+  }
 
   setMode(mode: Mode): void {
     this.mode = mode;
     this.error = this.errorDetail = this.info = '';
   }
 
-  async submit(email: string, password: string, name: string): Promise<void> {
+  async submit(email: string, password: string, name: string, rawUsername: string): Promise<void> {
     email = email.trim();
     if (!email || (this.mode !== 'link' && !password)) return;
-    this.busy = true;
+    const username = normalizeUsername(rawUsername);
     this.error = this.errorDetail = this.info = '';
+    if (this.mode === 'criar' && !USERNAME_PATTERN.test(username)) {
+      this.error = 'username.invalid';
+      return;
+    }
+    this.busy = true;
     try {
+      if (this.mode === 'criar' && !(await this.cloud.usernameAvailable(username))) {
+        this.error = 'username.taken';
+        return;
+      }
       if (this.mode === 'entrar') {
         const err = await this.cloud.signIn(email, password);
         if (err) return this.fail(err);
         this.router.navigate(['/perfil']);
       } else if (this.mode === 'criar') {
-        const { error, needsConfirmation } = await this.cloud.signUp(email, password, name.trim());
+        const { error, needsConfirmation } = await this.cloud.signUp(email, password, name.trim(), username);
         if (error) return this.fail(error);
         if (needsConfirmation) this.info = 'auth.checkEmail';
         else this.router.navigate(['/perfil']);

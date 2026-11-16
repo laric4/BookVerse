@@ -118,3 +118,32 @@ h1 {
 .eye:focus-visible {
   color: var(--text);
 }
+
+.at-field {
+  position: relative;
+  display: block;
+}
+
+.at-field .at {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.at-field input {
+  width: 100%;
+  padding-left: 1.8rem;
+}
+
+.hint[data-status='ok'] {
+  color: var(--green);
+}
+
+.hint[data-status='taken'],
+.hint[data-status='invalid'],
+.hint[data-status='error'] {
+  color: var(--heart);
+}

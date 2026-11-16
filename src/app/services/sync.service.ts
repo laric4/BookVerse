@@ -122,6 +122,8 @@ export class SyncService {
       goals: { ...local.goals, ...(remote?.goals ?? {}) },
       favorites: remote?.favorites?.length ? remote.favorites : local.favorites ?? [],
     };
+    // O @ só existe na nuvem (é lá que se garante que ninguém repete)
+    if (remote?.username) merged.username = remote.username;
     const accent = remote?.accent || local.accent;
     if (accent) merged.accent = accent;
 

@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl } from '@angular/forms';
-import { catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { Book } from '../../models/book.model';
 import { MAX_FAVORITES, initials } from '../../models/social.model';
 import { LibraryService } from '../../services/library.service';
@@ -11,6 +11,7 @@ import { OpenLibraryService } from '../../services/open-library.service';
 import { ProfileService } from '../../services/profile.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { readGif, resizeImage } from '../../shared/image';
+import { UsernameStatus, usernameStatus$ } from '../../shared/username-status';
 
 @Component({
     selector: 'app-profile',
@@ -32,6 +33,11 @@ export class ProfileComponent {
   /** Caixa de configurações: aberta pelo mesmo menu (/perfil?config=1) */
   settingsOpen = false;
   pickingColor = false;
+  readonly usernameTyped$ = new Subject<string>();
+  usernameStatus: UsernameStatus = '';
+  saving = false;
+  /** Chave de tradução do erro ao salvar nome/@/bio */
+  saveError = '';
   /** Chave de tradução do erro de imagem ('' = sem erro) */
   imageErrorKey = '';
   pickingFavorites = false;
@@ -91,7 +97,11 @@ export class ProfileComponent {
       this.editing = q.has('editar');
       this.settingsOpen = q.has('config');
       if (!this.editing) this.pickingColor = false;
+      this.usernameStatus = this.saveError = '';
     });
+    usernameStatus$(this.usernameTyped$, this.cloud, () => this.profile.value.username ?? '')
+      .pipe(takeUntilDestroyed())
+      .subscribe((s) => (this.usernameStatus = s));
   }
 
   closeEditor(): void {
@@ -106,9 +116,21 @@ export class ProfileComponent {
     void this.cloud.signOut();
   }
 
-  saveProfile(name: string, bio: string): void {
-    this.profile.update({ name: name.trim(), bio: bio.trim() });
-    this.closeEditor();
+  async saveProfile(name: string, bio: string, username: string): Promise<void> {
+    this.saving = true;
+    this.saveError = '';
+    try {
+      // O @ primeiro: se já estiver em uso, nada é salvo e o formulário continua aberto
+      const error = await this.profile.setUsername(username);
+      if (error) {
+        this.saveError = error;
+        return;
+      }
+      this.profile.update({ name: name.trim(), bio: bio.trim() });
+      this.closeEditor();
+    } finally {
+      this.saving = false;
+    }
   }
 
   async onImage(kind: 'avatar' | 'banner', input: HTMLInputElement): Promise<void> {
