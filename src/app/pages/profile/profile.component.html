@@ -2,7 +2,7 @@
 <div class="page" [class.custom]="!!vm.profile.accent" [style.--p]="vm.profile.accent ?? null">
   <section class="hero-card">
     <div class="banner" [class.empty]="!vm.profile.banner" [style.background-image]="vm.profile.banner ? 'url(' + vm.profile.banner + ')' : null">
-      <div class="banner-actions">
+      <div class="banner-actions" *ngIf="editing">
         <label class="chip">
           📷 {{ 'profile.changeBanner' | t }}
           <input #bannerInput type="file" accept="image/*" class="visually-hidden" (change)="onImage('banner', bannerInput)" />
@@ -14,14 +14,16 @@
 
     <div class="identity">
       <div class="avatar-wrap">
-        <label class="avatar" [title]="'profile.changeAvatar' | t">
+        <label class="avatar" [class.editable]="editing" [title]="editing ? ('profile.changeAvatar' | t) : ''">
           <img *ngIf="vm.profile.avatar; else noAvatar" [src]="vm.profile.avatar" alt="" />
           <ng-template #noAvatar><span aria-hidden="true">{{ initials(vm.profile.name) }}</span></ng-template>
-          <span class="avatar-overlay" aria-hidden="true">📷</span>
-          <span class="visually-hidden">{{ 'profile.changeAvatar' | t }}</span>
-          <input #avatarInput type="file" accept="image/*" class="visually-hidden" (change)="onImage('avatar', avatarInput)" />
+          <ng-container *ngIf="editing">
+            <span class="avatar-overlay" aria-hidden="true">📷</span>
+            <span class="visually-hidden">{{ 'profile.changeAvatar' | t }}</span>
+            <input #avatarInput type="file" accept="image/*" class="visually-hidden" (change)="onImage('avatar', avatarInput)" />
+          </ng-container>
         </label>
-        <button *ngIf="vm.profile.avatar" type="button" class="link remove-avatar" (click)="removeImage('avatar')">
+        <button *ngIf="editing && vm.profile.avatar" type="button" class="link remove-avatar" (click)="removeImage('avatar')">
           {{ 'profile.removeAvatar' | t }}
         </button>
       </div>
@@ -30,7 +32,6 @@
         <h1 class="script-name">{{ vm.profile.name || ('profile.noName' | t) }}</h1>
         <p class="bio" *ngIf="vm.profile.bio; else noBio">{{ vm.profile.bio }}</p>
         <ng-template #noBio><p class="bio muted">{{ 'profile.noBio' | t }}</p></ng-template>
-        <button type="button" class="btn btn-sm" (click)="editing = true">✎ {{ 'profile.edit' | t }}</button>
       </div>
 
       <ng-template #editForm>
@@ -42,13 +43,13 @@
           </label>
           <div class="row">
             <button class="btn btn-primary btn-sm" type="submit">{{ 'common.save' | t }}</button>
-            <button class="btn btn-sm" type="button" (click)="editing = false">{{ 'common.cancel' | t }}</button>
+            <button class="btn btn-sm" type="button" (click)="closeEditor()">{{ 'common.cancel' | t }}</button>
           </div>
         </form>
       </ng-template>
     </div>
 
-    <div class="color-picker" *ngIf="pickingColor" role="group" [attr.aria-label]="'profile.color' | t">
+    <div class="color-picker" *ngIf="editing && pickingColor" role="group" [attr.aria-label]="'profile.color' | t">
       <span class="sub">{{ 'profile.colorHint' | t }}</span>
       <div class="swatches">
         <button
@@ -126,19 +127,6 @@
     </div>
   </section>
 
-  <section class="account">
-    <ng-container *ngIf="cloud.user$ | async as user; else guest">
-      <p>
-        {{ 'account.signedAs' | t: { email: user.email ?? '' } }}
-        <span class="sync" [attr.data-status]="cloud.status$ | async">{{ 'sync.' + (cloud.status$ | async) | t }}</span>
-      </p>
-      <button type="button" class="btn btn-sm" (click)="signOut()">{{ 'account.signOut' | t }}</button>
-    </ng-container>
-    <ng-template #guest>
-      <p>{{ 'account.guest' | t }}</p>
-      <a class="btn btn-primary btn-sm" routerLink="/entrar">{{ 'account.signIn' | t }}</a>
-    </ng-template>
-  </section>
 
   <section class="read-books">
     <div class="section-head">
@@ -151,4 +139,25 @@
     </div>
   </section>
 </div>
+
+<div class="settings-backdrop" *ngIf="settingsOpen" (click)="closeSettings()"></div>
+<section
+  class="settings"
+  *ngIf="settingsOpen"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="settings-title"
+  (keydown.escape)="closeSettings()"
+>
+  <header>
+    <h2 id="settings-title">{{ 'settings.title' | t }}</h2>
+    <button type="button" class="close" (click)="closeSettings()" [attr.aria-label]="'common.close' | t">✕</button>
+  </header>
+  <ng-container *ngIf="cloud.user$ | async as user">
+    <h3>{{ 'settings.account' | t }}</h3>
+    <p>{{ 'account.signedAs' | t: { email: user.email ?? '' } }}</p>
+    <p class="sync" [attr.data-status]="cloud.status$ | async">{{ 'sync.' + (cloud.status$ | async) | t }}</p>
+    <button type="button" class="btn btn-sm" (click)="signOut()">{{ 'account.signOut' | t }}</button>
+  </ng-container>
+</section>
 </ng-container>
