@@ -62,10 +62,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "CicloDasEstrelas:build:production"
+              "buildTarget": "CicloDasEstrelas:build:production"
             },
             "development": {
-              "browserTarget": "CicloDasEstrelas:build:development"
+              "buildTarget": "CicloDasEstrelas:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -73,7 +73,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "CicloDasEstrelas:build"
+            "buildTarget": "CicloDasEstrelas:build"
           }
         },
         "test": {
