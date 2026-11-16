@@ -8,6 +8,8 @@
   </div>
 
   <ng-container *ngIf="vm.profile as p">
+  <div class="page" [class.custom]="!!p.accent" [style.--p]="p.accent ?? null">
+    <div class="banner" [class.empty]="!p.banner" [style.background-image]="p.banner ? 'url(' + p.banner + ')' : null"></div>
     <header class="profile">
       <span class="avatar" aria-hidden="true">
         <img *ngIf="p.avatar; else noPhoto" [src]="p.avatar" alt="" />
@@ -54,5 +56,28 @@
     </section>
 
     <p class="sub empty" *ngIf="!vm.recent.length && !vm.reviews.length">{{ 'friend.noReads' | t: { name: p.name } }}</p>
+
+    <section class="posts" *ngIf="posts$ | async as posts">
+      <ng-container *ngIf="posts.length">
+        <div class="section-head"><h2>{{ 'friend.posts' | t }} · {{ posts.length }}</h2></div>
+        <ul class="post-grid">
+          <li *ngFor="let post of posts">
+            <button type="button" (click)="openPost = post" [attr.aria-label]="post.caption || ('feed.photoBy' | t: { name: p.name })">
+              <img [src]="post.imageUrl" alt="" loading="lazy" />
+            </button>
+          </li>
+        </ul>
+      </ng-container>
+    </section>
+  </div>
+
+  <ng-container *ngIf="openPost as post">
+    <div class="lightbox-backdrop" (click)="openPost = null"></div>
+    <figure class="lightbox" role="dialog" aria-modal="true" (keydown.escape)="openPost = null">
+      <button type="button" class="close" (click)="openPost = null" [attr.aria-label]="'common.close' | t">✕</button>
+      <img [src]="post.imageUrl" [alt]="post.caption || ('feed.photoBy' | t: { name: p.name })" />
+      <figcaption *ngIf="post.caption">{{ post.caption }}</figcaption>
+    </figure>
+  </ng-container>
   </ng-container>
 </ng-container>

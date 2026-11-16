@@ -205,7 +205,7 @@ export class SupabaseService {
   async fetchProfiles(ids: string[]): Promise<SharedProfile[]> {
     if (!ids.length) return [];
     const [profiles, entries] = await Promise.all([
-      this.db.from('profiles').select('id, name, username, bio, avatar_url, updated_at').in('id', ids),
+      this.db.from('profiles').select('id, name, username, bio, avatar_url, banner_url, accent, updated_at').in('id', ids),
       this.db
         .from('entries')
         .select('user_id, book, status, rating, liked, spice, review, date_read, updated_at')
@@ -216,12 +216,14 @@ export class SupabaseService {
     if (profiles.error) throw profiles.error;
     if (entries.error) throw entries.error;
     const rows = entries.data as Pick<EntryRow, 'user_id' | 'book' | 'status' | 'rating' | 'liked' | 'spice' | 'review' | 'date_read' | 'updated_at'>[];
-    return (profiles.data as Pick<ProfileRow, 'id' | 'name' | 'username' | 'bio' | 'avatar_url' | 'updated_at'>[]).map((p) => ({
+    return (profiles.data as Pick<ProfileRow, 'id' | 'name' | 'username' | 'bio' | 'avatar_url' | 'banner_url' | 'accent' | 'updated_at'>[]).map((p) => ({
       id: p.id,
       name: p.name || (p.username ? '@' + p.username : 'Leitor anônimo'),
       username: p.username ?? undefined,
       bio: p.bio,
       avatar: p.avatar_url ?? undefined,
+      banner: p.banner_url ?? undefined,
+      accent: p.accent ?? undefined,
       sharedAt: iso(p.updated_at),
       entries: rows
         .filter((r) => r.user_id === p.id)
