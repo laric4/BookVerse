@@ -124,6 +124,8 @@ export class SyncService {
     };
     // O @ só existe na nuvem (é lá que se garante que ninguém repete)
     if (remote?.username) merged.username = remote.username;
+    const plainName = remote?.plain_name ?? local.plainName;
+    if (plainName) merged.plainName = true;
     const accent = remote?.accent || local.accent;
     if (accent) merged.accent = accent;
 
@@ -150,7 +152,8 @@ export class SyncService {
       JSON.stringify(remote.favorites) !== JSON.stringify(merged.favorites) ||
       (remote.avatar_url ?? undefined) !== merged.avatar ||
       (remote.banner_url ?? undefined) !== merged.banner ||
-      (remote.accent ?? undefined) !== merged.accent;
+      (remote.accent ?? undefined) !== merged.accent ||
+      ('plain_name' in remote && !!remote.plain_name !== !!merged.plainName);
     if (changed) this.cloud.saveProfile(merged);
   }
 

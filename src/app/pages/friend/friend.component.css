@@ -70,20 +70,6 @@ h1 {
   gap: 0.6rem;
 }
 
-.following {
-  color: var(--green);
-  font-weight: 700;
-  font-size: 0.85rem;
-}
-
-.unfollow {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.unfollow:hover {
-  color: var(--heart);
-}
 
 .stats {
   display: flex;
@@ -236,4 +222,70 @@ section + section {
   color: #fff;
   font-size: 1.3rem;
   cursor: pointer;
+}
+
+/* ---------- Nome em letra cursiva (a pessoa pode desligar no perfil dela) ---------- */
+h1.script-name {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 6vw, 3.2rem);
+  line-height: 1.1;
+  color: var(--accent-soft);
+}
+
+/* ---------- Botão seguir / seguindo ---------- */
+.btn-follow {
+  display: inline-grid;
+  place-items: center;
+  min-width: 9.5rem;
+  padding: 0.55rem 1.2rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.btn-follow:hover,
+.btn-follow:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Os dois textos ocupam o mesmo lugar, para o botão não mudar de tamanho */
+.btn-follow .idle,
+.btn-follow .hover {
+  grid-area: 1 / 1;
+}
+
+.btn-follow .hover {
+  visibility: hidden;
+}
+
+.btn-follow.is-following {
+  background: var(--surface-2);
+  border-color: var(--surface-3);
+  color: var(--text);
+}
+
+.btn-follow.is-following:hover,
+.btn-follow.is-following:focus-visible {
+  border-color: var(--heart);
+  color: var(--heart);
+  background: color-mix(in srgb, var(--heart) 10%, var(--surface));
+  box-shadow: none;
+}
+
+.btn-follow.is-following:hover .idle,
+.btn-follow.is-following:focus-visible .idle {
+  visibility: hidden;
+}
+
+.btn-follow.is-following:hover .hover,
+.btn-follow.is-following:focus-visible .hover {
+  visibility: visible;
 }

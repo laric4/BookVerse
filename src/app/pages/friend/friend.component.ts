@@ -145,6 +145,7 @@ export class FriendComponent {
   }
 
   unfollow(profile: SharedProfile): void {
+    if (!confirm(this.i18n.t('friend.confirmUnfollow', { name: profile.name }))) return;
     this.social.unfollow(profile.id);
     if (!this.preview) this.router.navigate(['/amigos']);
   }

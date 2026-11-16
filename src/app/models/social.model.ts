@@ -15,6 +15,8 @@ export interface Profile {
   favorites?: Book[];
   /** Nome de usuário único (sem o @), usado para os amigos te acharem */
   username?: string;
+  /** true = nome em letra normal; o padrão é letra cursiva */
+  plainName?: boolean;
   /** Cor escolhida para a página de perfil (#rrggbb). Só muda o perfil, não o resto do site. */
   accent?: string;
 }
@@ -52,9 +54,10 @@ export interface SharedProfile {
   avatar?: string;
   /** @ da pessoa (só em perfis vindos da nuvem). */
   username?: string;
-  /** Banner e cor do perfil (só em perfis vindos da nuvem). */
+  /** Banner, cor e estilo do nome (só em perfis vindos da nuvem). */
   banner?: string;
   accent?: string;
+  plainName?: boolean;
   entries: FriendEntry[];
   sharedAt: string;
 }
