@@ -13,12 +13,41 @@
   --green: #7fd39a;
   --blue: #8fbfef;
   --heart: #ff7a90;
+  --glow: #2c0f18; /* brilho no topo da página */
+  --nav-bg: rgba(26, 10, 15, 0.92);
+  --overlay: rgba(26, 10, 15, 0.88);
+  --input-focus: #5a2a38;
 
+  --font-script: 'Great Vibes', 'Brush Script MT', cursive;
   --font-serif: 'Libre Baskerville', Georgia, serif;
   --font-sans: 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --max-width: 1100px;
 
   color-scheme: dark;
+}
+
+/* Modo "mais escuro": quase preto, com o bordô só nos detalhes */
+:root[data-theme='escuro'] {
+  --bg: #070405;
+  --surface: #110a0c;
+  --surface-2: #181012;
+  --surface-3: #2a1a1f;
+  --border: #22161a;
+  --text: #ecdfdb;
+  --muted: #a8908f;
+  --accent: #8e1f37;
+  --accent-soft: #d9667f;
+  --glow: #160609;
+  --nav-bg: rgba(7, 4, 5, 0.94);
+  --overlay: rgba(7, 4, 5, 0.88);
+  --input-focus: #3a242b;
+}
+
+/* Toque cursivo para alguns textos */
+.script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  color: var(--accent-soft);
 }
 
 *,
@@ -31,7 +60,8 @@
 
 body {
   min-height: 100vh;
-  background: radial-gradient(ellipse at top, #2c0f18 0%, var(--bg) 55%) fixed, var(--bg);
+  background: radial-gradient(ellipse at top, var(--glow) 0%, var(--bg) 55%) fixed, var(--bg);
+  transition: background-color 0.3s;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -76,7 +106,7 @@ textarea:focus,
 select:focus {
   outline: none;
   border-color: var(--accent-soft);
-  background: #5a2a38;
+  background: var(--input-focus);
 }
 
 textarea {

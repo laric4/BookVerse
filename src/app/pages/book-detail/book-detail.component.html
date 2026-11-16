@@ -18,17 +18,17 @@
       <img
         *ngIf="cover(book) as src; else placeholder"
         [src]="src"
-        [alt]="'common.coverOf' | t: { title: book.title }"
+        [alt]="'common.coverOf' | t: { title: book | bookTitle }"
         (error)="coverFailed = true"
       />
       <ng-template #placeholder>
-        <div class="placeholder">{{ book.title }}</div>
+        <div class="placeholder">{{ book | bookTitle }}</div>
       </ng-template>
     </div>
 
     <div class="info">
       <h1>
-        {{ book.title }}
+        {{ book | bookTitle }}
         <span class="year" *ngIf="book.year">{{ book.year }}</span>
       </h1>
       <p class="authors" *ngIf="book.authors.length">
@@ -43,7 +43,7 @@
         <span class="spice" *ngIf="vm.entry.spice" [title]="'common.spice' | t: { n: vm.entry.spice }">{{ vm.entry.spice | spice }}</span>
       </p>
 
-      <p class="description" *ngIf="vm.details?.description as desc; else noDesc">{{ desc }}</p>
+      <app-synopsis *ngIf="vm.details?.description as desc; else noDesc" [text]="desc"></app-synopsis>
       <ng-template #noDesc>
         <p class="description muted">{{ 'book.noDescription' | t }}</p>
       </ng-template>
@@ -99,7 +99,7 @@
       </div>
 
       <div class="panel-block">
-        <span class="panel-label" id="spice-label">{{ 'book.spiceLevel' | t }}</span>
+        <span class="panel-label script spice-title" id="spice-label">{{ 'book.spiceLevel' | t }}</span>
         <div class="peppers" role="group" aria-labelledby="spice-label">
           <button
             *ngFor="let level of spiceLevels"

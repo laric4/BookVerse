@@ -1,15 +1,15 @@
-<a class="card" [routerLink]="['/livro', book.id]" [title]="book.title + (book.authors.length ? ' — ' + book.authors[0] : '')">
+<a class="card" [routerLink]="['/livro', book.id]" [title]="(book | bookTitle) + (book.authors.length ? ' — ' + book.authors[0] : '')">
   <div class="cover">
     <img
       *ngIf="cover; else placeholder"
       [src]="cover"
-      [alt]="'common.coverOf' | t: { title: book.title }"
+      [alt]="'common.coverOf' | t: { title: book | bookTitle }"
       loading="lazy"
       (error)="cover = null"
     />
     <ng-template #placeholder>
       <div class="placeholder">
-        <span class="ph-title">{{ book.title }}</span>
+        <span class="ph-title">{{ book | bookTitle }}</span>
         <span class="ph-author" *ngIf="book.authors.length">{{ book.authors[0] }}</span>
       </div>
     </ng-template>
@@ -25,7 +25,7 @@
   </div>
 
   <div class="info" *ngIf="showInfo">
-    <span class="title">{{ book.title }}</span>
+    <span class="title">{{ book | bookTitle }}</span>
     <span class="sub">
       {{ book.authors[0] || ('common.unknownAuthor' | t) }}<ng-container *ngIf="book.year"> · {{ book.year }}</ng-container>
     </span>

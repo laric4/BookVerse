@@ -16,12 +16,15 @@ import { FriendsComponent } from './pages/friends/friends.component';
 import { HomeComponent } from './pages/home/home.component';
 import { ListDetailComponent } from './pages/list-detail/list-detail.component';
 import { ListsComponent } from './pages/lists/lists.component';
+import { ProfileComponent } from './pages/profile/profile.component';
 import { SearchComponent } from './pages/search/search.component';
 import { ShelfComponent } from './pages/shelf/shelf.component';
 import { BookCardComponent } from './shared/book-card/book-card.component';
 import { ReadingGoalComponent } from './shared/reading-goal/reading-goal.component';
 import { ReviewCardComponent } from './shared/review-card/review-card.component';
 import { StarRatingComponent } from './shared/star-rating/star-rating.component';
+import { SynopsisComponent } from './shared/synopsis/synopsis.component';
+import { BookTitlePipe } from './shared/book-title.pipe';
 import { SpicePipe, StarsPipe } from './shared/stars.pipe';
 
 @NgModule({
@@ -37,12 +40,15 @@ import { SpicePipe, StarsPipe } from './shared/stars.pipe';
     ListDetailComponent,
     FriendsComponent,
     FriendComponent,
+    ProfileComponent,
     BookCardComponent,
     StarRatingComponent,
     ReadingGoalComponent,
     ReviewCardComponent,
+    SynopsisComponent,
     StarsPipe,
     SpicePipe,
+    BookTitlePipe,
     TranslatePipe,
     PluralPipe,
   ],

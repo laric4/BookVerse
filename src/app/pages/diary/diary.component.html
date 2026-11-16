@@ -15,7 +15,7 @@
           <img *ngIf="coverUrl(e.book, 'S') as src" [src]="src" alt="" loading="lazy" />
         </a>
         <div class="book">
-          <a class="title" [routerLink]="['/livro', e.book.id]">{{ e.book.title }}</a>
+          <a class="title" [routerLink]="['/livro', e.book.id]">{{ e.book | bookTitle }}</a>
           <span class="author">{{ e.book.authors[0] }}<ng-container *ngIf="e.book.year"> · {{ e.book.year }}</ng-container></span>
         </div>
         <span class="marks">

@@ -11,10 +11,18 @@ export class I18nTitleStrategy extends TitleStrategy {
     private i18n: I18nService,
   ) {
     super();
+    // Ao trocar o idioma, traduz também o título da aba da página atual
+    this.i18n.lang$.subscribe(() => this.apply());
   }
 
+  private key: string | undefined;
+
   override updateTitle(snapshot: RouterStateSnapshot): void {
-    const key = this.buildTitle(snapshot);
-    if (key) this.title.setTitle(`${this.i18n.t(key)} · Bookverse`);
+    this.key = this.buildTitle(snapshot);
+    this.apply();
+  }
+
+  private apply(): void {
+    if (this.key) this.title.setTitle(`${this.i18n.t(this.key)} · Bookverse`);
   }
 }

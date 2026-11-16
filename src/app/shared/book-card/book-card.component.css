@@ -67,7 +67,7 @@ img {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: rgba(26, 10, 15, 0.88);
+  background: var(--overlay);
   color: var(--text);
 }
 

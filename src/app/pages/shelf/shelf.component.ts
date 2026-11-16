@@ -4,6 +4,7 @@ import { BehaviorSubject, combineLatest, map } from 'rxjs';
 import { LibraryEntry } from '../../models/book.model';
 import { I18nService, Params } from '../../i18n/i18n.service';
 import { BackupService } from '../../services/backup.service';
+import { BookTitleService } from '../../services/book-title.service';
 import { LibraryService } from '../../services/library.service';
 
 type TabKey = 'lidos' | 'lendo' | 'quero-ler' | 'curtidos' | 'picantes' | 'todos';
@@ -32,7 +33,8 @@ const SORTERS: Record<SortKey, (a: LibraryEntry, b: LibraryEntry) => number> = {
   recentes: recent,
   nota: (a, b) => b.rating - a.rating || recent(a, b),
   pimenta: (a, b) => (b.spice ?? 0) - (a.spice ?? 0) || recent(a, b),
-  titulo: (a, b) => a.book.title.localeCompare(b.book.title),
+  // "titulo" é ordenado no componente, com o título no idioma escolhido
+  titulo: recent,
   autor: (a, b) => (a.book.authors[0] ?? '').localeCompare(b.book.authors[0] ?? ''),
 };
 
@@ -52,7 +54,7 @@ export class ShelfComponent {
     map((p) => TABS.find((t) => t.key === p.get('aba')) ?? TABS[0]),
   );
 
-  readonly vm$ = combineLatest([this.library.entries$, this.tab$, this.sort$]).pipe(
+  readonly vm$ = combineLatest([this.library.entries$, this.tab$, this.sort$, this.i18n.lang$, this.titles.changed$]).pipe(
     map(([entries, tab, sort]) => {
       const read = entries.filter((e) => e.status === 'lido');
       const year = String(new Date().getFullYear());
@@ -61,7 +63,13 @@ export class ShelfComponent {
         tab,
         sort,
         counts: Object.fromEntries(TABS.map((t) => [t.key, entries.filter(t.filter).length])) as Record<TabKey, number>,
-        items: entries.filter(tab.filter).sort(SORTERS[sort]),
+        items: entries
+          .filter(tab.filter)
+          .sort(
+            sort === 'titulo'
+              ? (a, b) => this.titles.title(a.book).localeCompare(this.titles.title(b.book), this.i18n.locale)
+              : SORTERS[sort],
+          ),
         stats: {
           read: read.length,
           thisYear: read.filter((e) => e.dateRead?.startsWith(year)).length,
@@ -77,6 +85,7 @@ export class ShelfComponent {
     private library: LibraryService,
     private backup: BackupService,
     readonly i18n: I18nService,
+    private titles: BookTitleService,
   ) {}
 
   setSort(value: string): void {

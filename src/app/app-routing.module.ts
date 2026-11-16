@@ -7,6 +7,7 @@ import { FriendsComponent } from './pages/friends/friends.component';
 import { HomeComponent } from './pages/home/home.component';
 import { ListDetailComponent } from './pages/list-detail/list-detail.component';
 import { ListsComponent } from './pages/lists/lists.component';
+import { ProfileComponent } from './pages/profile/profile.component';
 import { SearchComponent } from './pages/search/search.component';
 import { ShelfComponent } from './pages/shelf/shelf.component';
 
@@ -19,6 +20,7 @@ const routes: Routes = [
   { path: 'diario', component: DiaryComponent, title: 'title.diary' },
   { path: 'listas', component: ListsComponent, title: 'title.lists' },
   { path: 'listas/:id', component: ListDetailComponent, title: 'title.list' },
+  { path: 'perfil', component: ProfileComponent, title: 'title.profile' },
   { path: 'amigos', component: FriendsComponent, title: 'title.friends' },
   { path: 'amigos/:id', component: FriendComponent, title: 'title.friend', data: { mode: 'stored' } },
   { path: 'convite', component: FriendComponent, title: 'title.invite', data: { mode: 'preview' } },

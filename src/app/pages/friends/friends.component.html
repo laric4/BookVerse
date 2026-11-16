@@ -18,13 +18,17 @@
       <h2>{{ 'friends.yourProfile' | t }}</h2>
       <ng-container *ngIf="!editingProfile; else editProfile">
         <div class="me">
-          <span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+          <a class="avatar" routerLink="/perfil" [attr.aria-label]="'nav.profile' | t">
+            <img *ngIf="p.avatar; else noPhoto" [src]="p.avatar" alt="" />
+            <ng-template #noPhoto>{{ initials(p.name) }}</ng-template>
+          </a>
           <div>
             <strong>{{ p.name || ('friends.noName' | t) }}</strong>
             <p class="sub" *ngIf="p.bio">{{ p.bio }}</p>
           </div>
         </div>
         <button type="button" class="link edit" (click)="editingProfile = true">{{ 'friends.editProfile' | t }}</button>
+        · <a class="link edit" routerLink="/perfil">{{ 'profile.title' | t }} →</a>
       </ng-container>
       <ng-template #editProfile>
         <form class="form" (submit)="$event.preventDefault(); saveProfile(name.value, bio.value)">

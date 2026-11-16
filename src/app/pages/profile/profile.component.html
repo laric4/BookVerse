@@ -1,0 +1,111 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <section class="hero-card">
+    <div class="banner" [class.empty]="!vm.profile.banner" [style.background-image]="vm.profile.banner ? 'url(' + vm.profile.banner + ')' : null">
+      <div class="banner-actions">
+        <label class="chip">
+          📷 {{ 'profile.changeBanner' | t }}
+          <input #bannerInput type="file" accept="image/*" class="visually-hidden" (change)="onImage('banner', bannerInput)" />
+        </label>
+        <button *ngIf="vm.profile.banner" type="button" class="chip" (click)="removeImage('banner')">{{ 'profile.removeBanner' | t }}</button>
+      </div>
+    </div>
+
+    <div class="identity">
+      <div class="avatar-wrap">
+        <label class="avatar" [title]="'profile.changeAvatar' | t">
+          <img *ngIf="vm.profile.avatar; else noAvatar" [src]="vm.profile.avatar" alt="" />
+          <ng-template #noAvatar><span aria-hidden="true">{{ initials(vm.profile.name) }}</span></ng-template>
+          <span class="avatar-overlay" aria-hidden="true">📷</span>
+          <span class="visually-hidden">{{ 'profile.changeAvatar' | t }}</span>
+          <input #avatarInput type="file" accept="image/*" class="visually-hidden" (change)="onImage('avatar', avatarInput)" />
+        </label>
+        <button *ngIf="vm.profile.avatar" type="button" class="link remove-avatar" (click)="removeImage('avatar')">
+          {{ 'profile.removeAvatar' | t }}
+        </button>
+      </div>
+
+      <div class="who" *ngIf="!editing; else editForm">
+        <h1 class="script-name">{{ vm.profile.name || ('profile.noName' | t) }}</h1>
+        <p class="bio" *ngIf="vm.profile.bio; else noBio">{{ vm.profile.bio }}</p>
+        <ng-template #noBio><p class="bio muted">{{ 'profile.noBio' | t }}</p></ng-template>
+        <button type="button" class="btn btn-sm" (click)="editing = true">✎ {{ 'profile.edit' | t }}</button>
+      </div>
+
+      <ng-template #editForm>
+        <form class="who form" (submit)="$event.preventDefault(); saveProfile(name.value, bio.value)">
+          <label>{{ 'profile.name' | t }} <input #name [value]="vm.profile.name" maxlength="40" /></label>
+          <label>
+            {{ 'profile.bio' | t }}
+            <textarea #bio rows="3" maxlength="300" [value]="vm.profile.bio" [placeholder]="'profile.bioPlaceholder' | t"></textarea>
+          </label>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" type="submit">{{ 'common.save' | t }}</button>
+            <button class="btn btn-sm" type="button" (click)="editing = false">{{ 'common.cancel' | t }}</button>
+          </div>
+        </form>
+      </ng-template>
+    </div>
+
+    <p class="error" *ngIf="imageError" role="alert">{{ 'profile.imageError' | t }}</p>
+
+    <dl class="stats">
+      <div><dt>{{ 'profile.read' | t }}</dt><dd>{{ vm.stats.read }}</dd></div>
+      <div><dt>{{ 'profile.thisYear' | t }}</dt><dd>{{ vm.stats.thisYear }}</dd></div>
+      <div><dt>{{ 'profile.reviews' | t }}</dt><dd>{{ vm.stats.reviews }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="favorites" *ngIf="libraryMap$ | async as entries">
+    <div class="section-head">
+      <h2 class="script-heading">{{ 'profile.favorites' | t }}</h2>
+      <button *ngIf="!pickingFavorites" type="button" class="link" (click)="openPicker()">{{ 'profile.addFavorite' | t }}</button>
+    </div>
+    <p class="sub">{{ 'profile.favoritesHint' | t: { max: maxFavorites } }}</p>
+
+    <p class="empty sub" *ngIf="!vm.favorites.length && !pickingFavorites">{{ 'profile.favoritesEmpty' | t }}</p>
+
+    <ol class="grid fav-grid" *ngIf="vm.favorites.length">
+      <li *ngFor="let b of vm.favorites; let i = index; let first = first; let last = last">
+        <app-book-card [book]="b" [entry]="entries[b.id]"></app-book-card>
+        <div class="controls" *ngIf="pickingFavorites">
+          <button type="button" [disabled]="first" (click)="moveFavorite(i, -1)" [attr.aria-label]="'profile.moveBefore' | t" [title]="'profile.moveBefore' | t">←</button>
+          <button type="button" class="remove" (click)="toggleFavorite(b)" [attr.aria-label]="'profile.removeFavorite' | t" [title]="'profile.removeFavorite' | t">✕</button>
+          <button type="button" [disabled]="last" (click)="moveFavorite(i, 1)" [attr.aria-label]="'profile.moveAfter' | t" [title]="'profile.moveAfter' | t">→</button>
+        </div>
+      </li>
+    </ol>
+
+    <div class="picker" *ngIf="pickingFavorites">
+      <input type="search" [formControl]="search" [placeholder]="'profile.searchPlaceholder' | t" [attr.aria-label]="'profile.searchPlaceholder' | t" autocomplete="off" />
+      <ul class="results" *ngIf="results$ | async as res">
+        <li *ngIf="res.loading" class="sub">{{ 'profile.searching' | t }}</li>
+        <li *ngIf="!res.loading && !res.books.length" class="sub">{{ 'profile.nothing' | t }}</li>
+        <li *ngFor="let b of res.books">
+          <span class="r-title">{{ b | bookTitle }} <span class="sub">{{ b.authors[0] }}<ng-container *ngIf="b.year"> · {{ b.year }}</ng-container></span></span>
+          <button
+            *ngIf="!isFavorite(vm.favorites, b); else picked"
+            type="button"
+            class="btn btn-sm"
+            [disabled]="vm.favorites.length >= maxFavorites"
+            (click)="toggleFavorite(b)"
+          >
+            {{ 'profile.pick' | t }}
+          </button>
+          <ng-template #picked><span class="picked">{{ 'profile.picked' | t }}</span></ng-template>
+        </li>
+      </ul>
+      <button type="button" class="btn btn-primary btn-sm" (click)="pickingFavorites = false">{{ 'profile.done' | t }}</button>
+    </div>
+  </section>
+
+  <section class="read-books">
+    <div class="section-head">
+      <h2 class="script-heading">{{ 'profile.readBooks' | t }} · {{ vm.read.length }}</h2>
+      <a routerLink="/estante">{{ 'common.seeAll' | t }}</a>
+    </div>
+    <p class="empty sub" *ngIf="!vm.read.length">{{ 'profile.noReads' | t }}</p>
+    <div class="grid" *ngIf="vm.read.length">
+      <app-book-card *ngFor="let e of vm.read" [book]="e.book" [entry]="e"></app-book-card>
+    </div>
+  </section>
+</ng-container>

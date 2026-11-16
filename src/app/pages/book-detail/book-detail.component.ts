@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, combineLatest, map, of, shareReplay, startWith, switchMap, tap } from 'rxjs';
@@ -12,6 +13,7 @@ import {
 } from '../../models/book.model';
 import { I18nService } from '../../i18n/i18n.service';
 import { BookList } from '../../models/list.model';
+import { BookTitleService } from '../../services/book-title.service';
 import { LibraryService } from '../../services/library.service';
 import { ListsService } from '../../services/lists.service';
 import { OpenLibraryService } from '../../services/open-library.service';
@@ -66,7 +68,8 @@ export class BookDetailComponent {
       book: d.details?.book ?? entry?.book ?? null,
     })),
     tap((vm) => {
-      if (vm.book) this.title.setTitle(`${vm.book.title} · Bookverse`);
+      this.currentBook = vm.book;
+      this.updateTabTitle();
     }),
   );
 
@@ -82,7 +85,19 @@ export class BookDetailComponent {
     private lists: ListsService,
     private social: SocialService,
     private i18n: I18nService,
-  ) {}
+    private titles: BookTitleService,
+  ) {
+    // Ao trocar o idioma (ou quando a tradução chega), atualiza o título da aba
+    combineLatest([this.i18n.lang$, this.titles.changed$])
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.updateTabTitle());
+  }
+
+  private currentBook: Book | null = null;
+
+  private updateTabTitle(): void {
+    if (this.currentBook) this.title.setTitle(`${this.titles.title(this.currentBook)} · Bookverse`);
+  }
 
   listsWith(lists: BookList[], book: Book): BookList[] {
     return lists.filter((l) => l.books.some((b) => b.id === book.id));
@@ -97,7 +112,7 @@ export class BookDetailComponent {
   }
 
   newListWith(book: Book): void {
-    const id = this.lists.create(this.i18n.t('book.newListName', { title: book.title }));
+    const id = this.lists.create(this.i18n.t('book.newListName', { title: this.titles.title(book) }));
     this.lists.addBook(id, book);
     this.router.navigate(['/listas', id]);
   }

@@ -2,6 +2,9 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { Lang } from '../i18n/dictionary';
 import { I18nService } from '../i18n/i18n.service';
+import { initials } from '../models/social.model';
+import { ProfileService } from '../services/profile.service';
+import { ThemeService } from '../services/theme.service';
 
 @Component({
   selector: 'app-nav-bar',
@@ -10,6 +13,9 @@ import { I18nService } from '../i18n/i18n.service';
 })
 export class NavBarComponent {
   menuOpen = false;
+  readonly initials = initials;
+  readonly profile$ = this.profile.profile$;
+  readonly theme$ = this.theme.theme$;
 
   readonly links = [
     { path: '/', label: 'nav.home', exact: true },
@@ -28,7 +34,13 @@ export class NavBarComponent {
   constructor(
     private router: Router,
     readonly i18n: I18nService,
+    private profile: ProfileService,
+    private theme: ThemeService,
   ) {}
+
+  toggleTheme(): void {
+    this.theme.toggle();
+  }
 
   setLang(lang: Lang): void {
     this.i18n.setLang(lang);

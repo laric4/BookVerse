@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(26, 10, 15, 0.92);
+  background: var(--nav-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
@@ -26,6 +26,14 @@
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--text);
+}
+
+.brand-name {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--accent-soft);
 }
 
 .menu {
@@ -81,6 +89,54 @@
   color: #fff;
 }
 
+.theme-toggle {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent-soft);
+}
+
+.menu a.me {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  border: 2px solid transparent;
+}
+
+.menu a.me.active,
+.menu a.me:hover {
+  border-color: var(--accent-soft);
+  color: #fff;
+}
+
+.me img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.me-label {
+  display: none;
+}
+
 .menu-toggle {
   display: none;
   background: none;
@@ -122,8 +178,38 @@
     margin-top: 0.5rem;
   }
 
-  .lang {
+  .lang,
+  .theme-toggle {
     align-self: flex-start;
     margin-top: 0.75rem;
+  }
+
+  .menu a.me {
+    order: -1;
+    width: auto;
+    height: auto;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    border-radius: 0;
+    background: none;
+    color: var(--muted);
+    border: 0;
+    overflow: visible;
+  }
+
+  .menu a.me > img,
+  .menu a.me > span[aria-hidden] {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .me-label {
+    display: inline;
   }
 }

@@ -9,6 +9,13 @@
   margin-bottom: 1rem;
 }
 
+.hero-script {
+  display: inline-block;
+  font-size: 1.6em;
+  line-height: 1.2;
+  margin-top: 0.2rem;
+}
+
 .lead {
   color: var(--muted);
   max-width: 34rem;

@@ -27,7 +27,7 @@
       <ul class="results" *ngIf="results$ | async as results">
         <li *ngIf="!results.length" class="sub">{{ 'list.nothing' | t }}</li>
         <li *ngFor="let b of results">
-          <span class="r-title">{{ b.title }} <span class="sub">{{ b.authors[0] }}<ng-container *ngIf="b.year"> · {{ b.year }}</ng-container></span></span>
+          <span class="r-title">{{ b | bookTitle }} <span class="sub">{{ b.authors[0] }}<ng-container *ngIf="b.year"> · {{ b.year }}</ng-container></span></span>
           <button *ngIf="!inList(list, b); else added" type="button" class="btn btn-sm" (click)="add(list, b)">{{ 'list.add' | t }}</button>
           <ng-template #added><span class="added">{{ 'list.inList' | t }}</span></ng-template>
         </li>

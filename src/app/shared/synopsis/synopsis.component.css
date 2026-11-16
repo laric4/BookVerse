@@ -1,0 +1,23 @@
+.description {
+  white-space: pre-line;
+  line-height: 1.7;
+  max-width: 46rem;
+  transition: opacity 0.2s;
+}
+
+.description.fading {
+  opacity: 0.55;
+}
+
+.note {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.note .link {
+  font-style: normal;
+  text-decoration: underline;
+  font-size: inherit;
+}

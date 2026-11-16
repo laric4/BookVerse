@@ -1,0 +1,13 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <p class="description" [class.fading]="vm.translating" [attr.aria-busy]="vm.translating">{{ vm.text }}</p>
+
+  <p class="note" *ngIf="vm.translating">{{ 'synopsis.translating' | t }}</p>
+  <p class="note" *ngIf="vm.translated">
+    {{ 'synopsis.auto' | t }} ·
+    <button type="button" class="link" (click)="showOriginal$.next(true)">{{ 'synopsis.showOriginal' | t }}</button>
+  </p>
+  <p class="note" *ngIf="!vm.translating && !vm.translated && (showOriginal$ | async)">
+    <button type="button" class="link" (click)="showOriginal$.next(false)">{{ 'synopsis.showTranslation' | t }}</button>
+  </p>
+  <p class="note" *ngIf="vm.failed">{{ 'synopsis.failed' | t }}</p>
+</ng-container>

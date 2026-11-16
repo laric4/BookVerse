@@ -1,5 +1,5 @@
 <article class="review" [class.no-thumb]="!showBook">
-  <a *ngIf="showBook" class="thumb" [routerLink]="['/livro', item.entry.book.id]" [attr.aria-label]="item.entry.book.title">
+  <a *ngIf="showBook" class="thumb" [routerLink]="['/livro', item.entry.book.id]" [attr.aria-label]="item.entry.book | bookTitle">
     <img *ngIf="coverUrl(item.entry.book, 'S') as src" [src]="src" alt="" loading="lazy" />
   </a>
 
@@ -7,7 +7,7 @@
     <p class="meta">
       <a *ngIf="showFriend" class="who" [routerLink]="['/amigos', item.friendId]">{{ item.friendName }}</a>
       {{ actionKey | t }}
-      <a *ngIf="showBook" class="book" [routerLink]="['/livro', item.entry.book.id]">{{ item.entry.book.title }}</a>
+      <a *ngIf="showBook" class="book" [routerLink]="['/livro', item.entry.book.id]">{{ item.entry.book | bookTitle }}</a>
       <span class="stars" *ngIf="item.entry.rating">{{ item.entry.rating | stars }}</span>
       <span class="spice" *ngIf="item.entry.spice" [title]="'common.spice' | t: { n: item.entry.spice }">{{ item.entry.spice | spice }}</span>
       <span class="heart" *ngIf="item.entry.liked" [attr.aria-label]="'common.liked' | t">♥</span>

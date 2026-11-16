@@ -6,7 +6,7 @@
         <path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5A2.5 2.5 0 0 1 4 21.5z" fill="currentColor" opacity=".35" />
         <path d="M13 2v8l2.5-1.8L18 10V2" fill="var(--accent-soft)" />
       </svg>
-      Bookverse
+      <span class="brand-name">Bookverse</span>
     </a>
 
     <button
@@ -45,6 +45,30 @@
           {{ l.label }}
         </button>
       </div>
+      <button
+        *ngIf="theme$ | async as theme"
+        type="button"
+        class="theme-toggle"
+        [attr.aria-pressed]="theme === 'escuro'"
+        [attr.aria-label]="(theme === 'escuro' ? 'nav.lighter' : 'nav.darker') | t"
+        [title]="(theme === 'escuro' ? 'nav.lighter' : 'nav.darker') | t"
+        (click)="toggleTheme()"
+      >
+        {{ theme === 'escuro' ? '🌹' : '🌙' }}
+      </button>
+      <a
+        *ngIf="profile$ | async as p"
+        class="me"
+        routerLink="/perfil"
+        routerLinkActive="active"
+        [attr.aria-label]="'nav.profile' | t"
+        [title]="'nav.profile' | t"
+        (click)="menuOpen = false"
+      >
+        <img *ngIf="p.avatar; else meInitials" [src]="p.avatar" alt="" />
+        <ng-template #meInitials><span aria-hidden="true">{{ initials(p.name) }}</span></ng-template>
+        <span class="me-label">{{ 'nav.profile' | t }}</span>
+      </a>
     </nav>
   </div>
 </header>
