@@ -1,9 +1,11 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, catchError, combineLatest, from, map, of, startWith, switchMap } from 'rxjs';
+import { Observable, catchError, combineLatest, distinctUntilChanged, from, map, of, startWith, switchMap } from 'rxjs';
 import { I18nService } from '../../i18n/i18n.service';
+import { Post } from '../../models/post.model';
 import { FeedItem, SharedProfile, initials } from '../../models/social.model';
+import { FeedService } from '../../services/feed.service';
 import { LibraryService } from '../../services/library.service';
 import { ProfileService } from '../../services/profile.service';
 import { decodeProfile } from '../../services/share-codec';
@@ -76,6 +78,9 @@ export class FriendComponent {
           })),
         );
 
+  /** Foto do feed aberta em tamanho grande */
+  openPost: Post | null = null;
+
   readonly vm$: Observable<FriendView> = combineLatest([
     this.profile$,
     this.social.friends$,
@@ -108,7 +113,22 @@ export class FriendComponent {
     }),
   );
 
+  /** Posts do feed desta pessoa (só perfis da nuvem). */
+  readonly posts$: Observable<Post[] | null> = this.profile$.pipe(
+    map((s) => s.profile?.id ?? ''),
+    distinctUntilChanged(),
+    switchMap((id) =>
+      !id || !this.cloud.enabled
+        ? of<Post[]>([])
+        : from(this.feed.list({ onlyIds: [id] })).pipe(
+            catchError(() => of<Post[]>([])),
+            startWith(null),
+          ),
+    ),
+  );
+
   constructor(
+    private feed: FeedService,
     private route: ActivatedRoute,
     private router: Router,
     private title: Title,

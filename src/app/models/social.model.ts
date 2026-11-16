@@ -52,6 +52,9 @@ export interface SharedProfile {
   avatar?: string;
   /** @ da pessoa (só em perfis vindos da nuvem). */
   username?: string;
+  /** Banner e cor do perfil (só em perfis vindos da nuvem). */
+  banner?: string;
+  accent?: string;
   entries: FriendEntry[];
   sharedAt: string;
 }
