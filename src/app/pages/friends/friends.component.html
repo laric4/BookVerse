@@ -69,7 +69,10 @@
       <ul class="friends">
         <li *ngFor="let f of friends">
           <a [routerLink]="['/amigos', f.id]">
-            <span class="avatar small" aria-hidden="true">{{ initials(f.name) }}</span>
+            <span class="avatar small" aria-hidden="true">
+              <img *ngIf="f.avatar; else noFriendPhoto" [src]="f.avatar" alt="" />
+              <ng-template #noFriendPhoto>{{ initials(f.name) }}</ng-template>
+            </span>
             <span>
               {{ f.name }}
               <span class="sub">{{ 'common.books' | tp: f.entries.length }}</span>

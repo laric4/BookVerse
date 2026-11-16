@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { Book } from '../../models/book.model';
@@ -7,12 +7,15 @@ import { LibraryService } from '../../services/library.service';
 import { BookTitleService } from '../../services/book-title.service';
 import { OpenLibraryService } from '../../services/open-library.service';
 import { ProfileService } from '../../services/profile.service';
+import { SupabaseService } from '../../services/supabase.service';
 import { resizeImage } from '../../shared/image';
 
 @Component({
-  selector: 'app-profile',
-  templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.css'],
+    selector: 'app-profile',
+    templateUrl: './profile.component.html',
+    styleUrls: ['./profile.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ProfileComponent {
   readonly initials = initials;
@@ -22,6 +25,8 @@ export class ProfileComponent {
   editing = false;
   pickingFavorites = false;
   imageError = false;
+  /** Qual imagem está sendo enviada para a nuvem */
+  uploading: 'avatar' | 'banner' | null = null;
   readonly search = new FormControl('', { nonNullable: true });
 
   readonly vm$ = combineLatest([this.profile.profile$, this.library.entries$]).pipe(
@@ -68,7 +73,12 @@ export class ProfileComponent {
     private library: LibraryService,
     private openLibrary: OpenLibraryService,
     private titles: BookTitleService,
+    readonly cloud: SupabaseService,
   ) {}
+
+  signOut(): void {
+    void this.cloud.signOut();
+  }
 
   saveProfile(name: string, bio: string): void {
     this.profile.update({ name: name.trim(), bio: bio.trim() });
@@ -79,17 +89,21 @@ export class ProfileComponent {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
+    this.uploading = kind;
+    this.imageError = false;
     try {
       const dataUrl = kind === 'avatar' ? await resizeImage(file, 320, 320) : await resizeImage(file, 1500, 500);
-      this.profile.setImage(kind, dataUrl);
-      this.imageError = false;
-    } catch {
+      await this.profile.setImage(kind, dataUrl);
+    } catch (e) {
+      console.warn('[Bookverse] Falha ao trocar a imagem:', e);
       this.imageError = true;
+    } finally {
+      this.uploading = null;
     }
   }
 
   removeImage(kind: 'avatar' | 'banner'): void {
-    this.profile.setImage(kind, null);
+    void this.profile.setImage(kind, null);
   }
 
   isFavorite(favorites: Book[], book: Book): boolean {

@@ -1,0 +1,63 @@
+<section class="auth">
+  <h1 class="script">{{ (mode === 'criar' ? 'auth.titleSignUp' : 'auth.titleSignIn') | t }}</h1>
+
+  <div class="notice" *ngIf="!cloud.enabled">{{ 'auth.notConfigured' | t }}</div>
+
+  <ng-container *ngIf="cloud.enabled">
+    <ng-container *ngIf="cloud.user$ | async as user; else form">
+      <p class="sub">{{ 'auth.already' | t: { email: user.email ?? '' } }}</p>
+      <a class="btn btn-primary" routerLink="/perfil">{{ 'auth.goProfile' | t }}</a>
+    </ng-container>
+
+    <ng-template #form>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [attr.aria-selected]="mode === 'entrar'" [class.active]="mode === 'entrar'" (click)="setMode('entrar')">
+          {{ 'auth.signIn' | t }}
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="mode === 'criar'" [class.active]="mode === 'criar'" (click)="setMode('criar')">
+          {{ 'auth.signUp' | t }}
+        </button>
+      </div>
+
+      <p class="sub lead">{{ 'auth.lead' | t }}</p>
+
+      <form class="form" (submit)="$event.preventDefault(); submit(email.value, password.value, name.value)">
+        <label [hidden]="mode !== 'criar'">
+          {{ 'auth.name' | t }}
+          <input #name autocomplete="nickname" maxlength="40" />
+        </label>
+        <label>
+          {{ 'auth.email' | t }}
+          <input #email type="email" autocomplete="email" required />
+        </label>
+        <label [hidden]="mode === 'link'">
+          {{ 'auth.password' | t }}
+          <input
+            #password
+            type="password"
+            [attr.autocomplete]="mode === 'criar' ? 'new-password' : 'current-password'"
+            [attr.minlength]="mode === 'criar' ? 6 : null"
+            [required]="mode !== 'link'"
+          />
+          <span class="hint" *ngIf="mode === 'criar'">{{ 'auth.passwordHint' | t }}</span>
+        </label>
+
+        <button class="btn btn-primary" type="submit" [disabled]="busy">
+          {{ (busy ? 'auth.wait' : mode === 'criar' ? 'auth.signUp' : mode === 'link' ? 'auth.sendLink' : 'auth.signIn') | t }}
+        </button>
+
+        <p class="error" *ngIf="error" role="alert">
+          {{ error | t }}<ng-container *ngIf="errorDetail"> ({{ errorDetail }})</ng-container>
+        </p>
+        <p class="ok" *ngIf="info" role="status">{{ info | t }}</p>
+      </form>
+
+      <p class="alt" *ngIf="mode === 'entrar'">
+        <button type="button" class="link" (click)="setMode('link')">{{ 'auth.forgot' | t }}</button>
+      </p>
+      <p class="alt" *ngIf="mode === 'link'">
+        <button type="button" class="link" (click)="setMode('entrar')">{{ 'auth.backToPassword' | t }}</button>
+      </p>
+    </ng-template>
+  </ng-container>
+</section>

@@ -27,6 +27,8 @@ export interface SharedProfile {
   id: string;
   name: string;
   bio: string;
+  /** Link da foto de perfil (só em perfis vindos da nuvem). */
+  avatar?: string;
   entries: FriendEntry[];
   sharedAt: string;
 }

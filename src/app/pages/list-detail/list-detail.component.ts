@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -11,9 +11,11 @@ import { ListsService } from '../../services/lists.service';
 import { OpenLibraryService } from '../../services/open-library.service';
 
 @Component({
-  selector: 'app-list-detail',
-  templateUrl: './list-detail.component.html',
-  styleUrls: ['./list-detail.component.css'],
+    selector: 'app-list-detail',
+    templateUrl: './list-detail.component.html',
+    styleUrls: ['./list-detail.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ListDetailComponent {
   editing = false;

@@ -57,6 +57,14 @@
         {{ theme === 'escuro' ? '🌹' : '🌙' }}
       </button>
       <a
+        *ngIf="(cloud.ready$ | async) && !(cloud.user$ | async)"
+        class="sign-in"
+        routerLink="/entrar"
+        routerLinkActive="active"
+        (click)="menuOpen = false"
+        >{{ 'nav.signIn' | t }}</a
+      >
+      <a
         *ngIf="profile$ | async as p"
         class="me"
         routerLink="/perfil"

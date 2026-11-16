@@ -1,15 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Lang } from '../i18n/dictionary';
 import { I18nService } from '../i18n/i18n.service';
 import { initials } from '../models/social.model';
 import { ProfileService } from '../services/profile.service';
+import { SupabaseService } from '../services/supabase.service';
 import { ThemeService } from '../services/theme.service';
 
 @Component({
-  selector: 'app-nav-bar',
-  templateUrl: './nav-bar.component.html',
-  styleUrls: ['./nav-bar.component.css'],
+    selector: 'app-nav-bar',
+    templateUrl: './nav-bar.component.html',
+    styleUrls: ['./nav-bar.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class NavBarComponent {
   menuOpen = false;
@@ -36,6 +39,7 @@ export class NavBarComponent {
     readonly i18n: I18nService,
     private profile: ProfileService,
     private theme: ThemeService,
+    readonly cloud: SupabaseService,
   ) {}
 
   toggleTheme(): void {

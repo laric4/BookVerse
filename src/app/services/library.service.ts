@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { BehaviorSubject, Observable, distinctUntilChanged, map } from 'rxjs';
 import { Book, EntryPatch, LibraryEntry, todayIso } from '../models/book.model';
 import { isObject, loadJson, saveJson } from './storage';
+import { SupabaseService } from './supabase.service';
 
 const STORAGE_KEY = 'marcador:biblioteca:v1';
 
@@ -32,6 +33,8 @@ export class LibraryService {
   private readonly state = new BehaviorSubject<LibraryState>(this.load());
 
   readonly map$: Observable<LibraryState> = this.state.asObservable();
+
+  constructor(@Optional() private cloud?: SupabaseService) {}
 
   /** Todas as entradas, mais recentes primeiro. */
   readonly entries$: Observable<LibraryEntry[]> = this.state.pipe(
@@ -71,8 +74,13 @@ export class LibraryService {
     if (next.status !== 'lido') next.dateRead = null;
 
     const state = { ...this.state.value };
-    if (isEmpty(next)) delete state[book.id];
-    else state[book.id] = next;
+    if (isEmpty(next)) {
+      delete state[book.id];
+      this.cloud?.deleteEntry(book.id);
+    } else {
+      state[book.id] = next;
+      this.cloud?.saveEntry(next);
+    }
     this.commit(state);
   }
 
@@ -80,6 +88,7 @@ export class LibraryService {
     const state = { ...this.state.value };
     delete state[id];
     this.commit(state);
+    this.cloud?.deleteEntry(id);
   }
 
   all(): LibraryEntry[] {
@@ -99,7 +108,13 @@ export class LibraryService {
     const state = { ...this.state.value };
     valid.forEach((e) => (state[e.book.id] = e));
     this.commit(state);
+    this.cloud?.saveEntries(valid);
     return valid.length;
+  }
+
+  /** Substitui tudo (usado pela sincronização com a nuvem; não grava de volta). */
+  replaceAll(entries: LibraryEntry[]): void {
+    this.commit(Object.fromEntries(entries.map((e) => [e.book.id, e])));
   }
 
   private commit(state: LibraryState): void {

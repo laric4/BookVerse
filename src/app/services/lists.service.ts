@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { BehaviorSubject, Observable, map } from 'rxjs';
 import { Book } from '../models/book.model';
 import { BookList } from '../models/list.model';
 import { isObject, loadJson, saveJson, uid } from './storage';
+import { SupabaseService } from './supabase.service';
 
 const KEY = 'marcador:listas:v1';
 
@@ -14,6 +15,8 @@ export class ListsService {
   readonly lists$: Observable<BookList[]> = this.state.pipe(
     map((ls) => [...ls].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))),
   );
+
+  constructor(@Optional() private cloud?: SupabaseService) {}
 
   list$(id: string): Observable<BookList | undefined> {
     return this.state.pipe(map((ls) => ls.find((l) => l.id === id)));
@@ -35,6 +38,7 @@ export class ListsService {
       updatedAt: now,
     };
     this.commit([...this.state.value, list]);
+    this.cloud?.saveList(list);
     return list.id;
   }
 
@@ -48,6 +52,7 @@ export class ListsService {
 
   remove(id: string): void {
     this.commit(this.state.value.filter((l) => l.id !== id));
+    this.cloud?.deleteList(id);
   }
 
   addBook(id: string, book: Book): void {
@@ -81,7 +86,13 @@ export class ListsService {
     const byId = new Map(this.state.value.map((l) => [l.id, l]));
     valid.forEach((l) => byId.set(l.id, l));
     this.commit([...byId.values()]);
+    valid.forEach((l) => this.cloud?.saveList(l));
     return valid.length;
+  }
+
+  /** Substitui tudo (usado pela sincronização com a nuvem; não grava de volta). */
+  replaceAll(lists: BookList[]): void {
+    this.commit(lists);
   }
 
   private mutate(id: string, fn: (l: BookList) => BookList): void {
@@ -89,7 +100,10 @@ export class ListsService {
       this.state.value.map((l) => {
         if (l.id !== id) return l;
         const next = fn(l);
-        return next === l ? l : { ...next, updatedAt: new Date().toISOString() };
+        if (next === l) return l;
+        const updated = { ...next, updatedAt: new Date().toISOString() };
+        this.cloud?.saveList(updated);
+        return updated;
       }),
     );
   }

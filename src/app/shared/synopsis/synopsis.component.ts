@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject, combineLatest, map, of, startWith, switchMap } from 'rxjs';
 import { I18nService } from '../../i18n/i18n.service';
 import { TranslateService } from '../../services/translate.service';
@@ -15,9 +15,11 @@ interface SynopsisView {
  * então em português ela é traduzida automaticamente, com opção de ver o original.
  */
 @Component({
-  selector: 'app-synopsis',
-  templateUrl: './synopsis.component.html',
-  styleUrls: ['./synopsis.component.css'],
+    selector: 'app-synopsis',
+    templateUrl: './synopsis.component.html',
+    styleUrls: ['./synopsis.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class SynopsisComponent implements OnChanges {
   @Input({ required: true }) text = '';

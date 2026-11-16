@@ -19,10 +19,12 @@
     linear-gradient(135deg, var(--surface-3), var(--bg));
 }
 
+/* Fica no topo: a parte de baixo do banner é coberta pela foto e pelo nome */
 .banner-actions {
   position: absolute;
+  z-index: 2;
+  top: 0.75rem;
   right: 0.75rem;
-  bottom: 0.75rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -43,12 +45,14 @@
 }
 
 .chip:hover,
-.chip:focus-within {
+.chip:focus-within,
+.chip:focus-visible {
   background: var(--accent);
   color: #fff;
 }
 
 .identity {
+  pointer-events: none;
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
@@ -56,6 +60,10 @@
   padding: 0 1.25rem;
   margin-top: -3.5rem;
   position: relative;
+}
+
+.identity > * {
+  pointer-events: auto;
 }
 
 .avatar-wrap {
@@ -160,6 +168,39 @@
   margin: 1rem 1.25rem 0;
   color: var(--heart);
   font-size: 0.85rem;
+}
+
+.uploading {
+  margin: 1rem 1.25rem 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.sync {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+}
+
+.sync[data-status='ok'] {
+  color: var(--green);
+}
+
+.sync[data-status='error'] {
+  color: var(--heart);
 }
 
 .stats {
