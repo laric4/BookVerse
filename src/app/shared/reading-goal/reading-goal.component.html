@@ -20,7 +20,7 @@
       >
         <span [style.width.%]="vm.percent" [class.done]="vm.read >= vm.target"></span>
       </div>
-      <p class="pace" *ngIf="vm.pace as pace">{{ pace.plural ? (pace.key | tp: pace.n) : (pace.key | t) }}</p>
+      <p class="pace" *ngIf="vm.pace as pace">{{ pace.plural ? (pace.key | tp: pace.n : pace.params) : (pace.key | t) }}</p>
     </ng-container>
 
     <ng-template #noGoal>
