@@ -1,4 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl } from '@angular/forms';
 import { catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { Book } from '../../models/book.model';
@@ -25,7 +27,10 @@ export class ProfileComponent {
   /** Cores prontas para a página de perfil (o seletor ao lado aceita qualquer outra). */
   readonly accents = ['#a3243f', '#d01f2f', '#d63a7a', '#7b3fc4', '#2f6fd6', '#1f8a8a', '#1f8a5c', '#c08a1e'];
 
+  /** Modo de edição: aberto pelo menu da foto no canto (/perfil?editar=1) */
   editing = false;
+  /** Caixa de configurações: aberta pelo mesmo menu (/perfil?config=1) */
+  settingsOpen = false;
   pickingColor = false;
   /** Chave de tradução do erro de imagem ('' = sem erro) */
   imageErrorKey = '';
@@ -79,7 +84,23 @@ export class ProfileComponent {
     private openLibrary: OpenLibraryService,
     private titles: BookTitleService,
     readonly cloud: SupabaseService,
-  ) {}
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((q) => {
+      this.editing = q.has('editar');
+      this.settingsOpen = q.has('config');
+      if (!this.editing) this.pickingColor = false;
+    });
+  }
+
+  closeEditor(): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: { editar: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  closeSettings(): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: { config: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
 
   signOut(): void {
     void this.cloud.signOut();
@@ -87,7 +108,7 @@ export class ProfileComponent {
 
   saveProfile(name: string, bio: string): void {
     this.profile.update({ name: name.trim(), bio: bio.trim() });
-    this.editing = false;
+    this.closeEditor();
   }
 
   async onImage(kind: 'avatar' | 'banner', input: HTMLInputElement): Promise<void> {

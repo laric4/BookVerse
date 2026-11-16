@@ -116,7 +116,7 @@
   border-color: var(--accent-soft);
 }
 
-.menu a.me {
+.menu .me {
   flex: none;
   display: flex;
   align-items: center;
@@ -130,10 +130,13 @@
   font-size: 0.8rem;
   letter-spacing: 0;
   border: 2px solid transparent;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
 }
 
-.menu a.me.active,
-.menu a.me:hover {
+.menu .me.active,
+.menu .me:hover {
   border-color: var(--accent-soft);
   color: #fff;
 }
@@ -201,7 +204,7 @@
     padding: 0.4rem 1rem;
   }
 
-  .menu a.me {
+  .menu .me {
     order: -1;
     width: auto;
     height: auto;
@@ -214,8 +217,8 @@
     overflow: visible;
   }
 
-  .menu a.me > img,
-  .menu a.me > span[aria-hidden] {
+  .menu .me > img,
+  .menu .me > span[aria-hidden] {
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
@@ -228,5 +231,72 @@
 
   .me-label {
     display: inline;
+  }
+
+}
+
+/* ---------- Menu da foto de perfil ---------- */
+.me-wrap {
+  position: relative;
+  flex: none;
+}
+
+.me-menu {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 12rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+
+.me-menu a,
+.me-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.me-menu a:hover,
+.me-menu button:hover,
+.me-menu a:focus-visible,
+.me-menu button:focus-visible {
+  background: var(--surface-3);
+}
+
+.me-menu button {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 5px 5px;
+  color: var(--muted);
+}
+
+@media (max-width: 1060px) {
+  .me-wrap {
+    order: -1;
+  }
+
+  .me-menu {
+    position: static;
+    margin: 0.25rem 0 0.5rem 2.6rem;
+    box-shadow: none;
   }
 }

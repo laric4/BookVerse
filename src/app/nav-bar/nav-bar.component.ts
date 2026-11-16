@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { Lang } from '../i18n/dictionary';
 import { I18nService } from '../i18n/i18n.service';
@@ -16,6 +16,8 @@ import { ThemeService } from '../services/theme.service';
 })
 export class NavBarComponent {
   menuOpen = false;
+  /** Menu da foto de perfil (editar perfil, configurações, sair) */
+  meOpen = false;
   readonly initials = initials;
   readonly profile$ = this.profile.profile$;
   readonly theme$ = this.theme.theme$;
@@ -40,7 +42,32 @@ export class NavBarComponent {
     private profile: ProfileService,
     private theme: ThemeService,
     readonly cloud: SupabaseService,
+    private host: ElementRef<HTMLElement>,
   ) {}
+
+  /** Fecha o menu da foto ao clicar fora dele */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.meOpen) return;
+    const wrap = this.host.nativeElement.querySelector('.me-wrap');
+    if (wrap && !wrap.contains(event.target as Node)) this.meOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.meOpen = false;
+  }
+
+  closeMenus(): void {
+    this.meOpen = false;
+    this.menuOpen = false;
+  }
+
+  signOut(): void {
+    this.closeMenus();
+    void this.cloud.signOut();
+    this.router.navigate(['/']);
+  }
 
   toggleTheme(): void {
     this.theme.toggle();

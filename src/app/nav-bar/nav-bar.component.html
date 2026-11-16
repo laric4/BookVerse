@@ -64,19 +64,28 @@
         (click)="menuOpen = false"
         >{{ 'nav.signIn' | t }}</a
       >
-      <a
-        *ngIf="(cloud.user$ | async) && (profile$ | async) as p"
-        class="me"
-        routerLink="/perfil"
-        routerLinkActive="active"
-        [attr.aria-label]="'nav.profile' | t"
-        [title]="'nav.profile' | t"
-        (click)="menuOpen = false"
-      >
-        <img *ngIf="p.avatar; else meInitials" [src]="p.avatar" alt="" />
-        <ng-template #meInitials><span aria-hidden="true">{{ initials(p.name) }}</span></ng-template>
-        <span class="me-label">{{ 'nav.profile' | t }}</span>
-      </a>
+      <div class="me-wrap" *ngIf="(cloud.user$ | async) && (profile$ | async) as p">
+        <button
+          type="button"
+          class="me"
+          [class.active]="meOpen"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="meOpen"
+          [attr.aria-label]="'nav.profile' | t"
+          [title]="'nav.profile' | t"
+          (click)="meOpen = !meOpen"
+        >
+          <img *ngIf="p.avatar; else meInitials" [src]="p.avatar" alt="" />
+          <ng-template #meInitials><span aria-hidden="true">{{ initials(p.name) }}</span></ng-template>
+          <span class="me-label">{{ 'nav.profile' | t }}</span>
+        </button>
+        <div class="me-menu" *ngIf="meOpen" role="menu">
+          <a role="menuitem" routerLink="/perfil" (click)="closeMenus()">{{ 'nav.myProfile' | t }}</a>
+          <a role="menuitem" routerLink="/perfil" [queryParams]="{ editar: 1 }" (click)="closeMenus()">✎ {{ 'nav.editProfile' | t }}</a>
+          <a role="menuitem" routerLink="/perfil" [queryParams]="{ config: 1 }" (click)="closeMenus()">⚙ {{ 'nav.settings' | t }}</a>
+          <button role="menuitem" type="button" (click)="signOut()">{{ 'nav.signOut' | t }}</button>
+        </div>
+      </div>
     </nav>
   </div>
 </header>
