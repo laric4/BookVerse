@@ -11,6 +11,7 @@ import { ListsComponent } from './pages/lists/lists.component';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { SearchComponent } from './pages/search/search.component';
 import { ShelfComponent } from './pages/shelf/shelf.component';
+import { authGuard } from './services/auth.guard';
 
 // `title` é uma chave de tradução (ver I18nTitleStrategy)
 const routes: Routes = [
@@ -21,7 +22,7 @@ const routes: Routes = [
   { path: 'diario', component: DiaryComponent, title: 'title.diary' },
   { path: 'listas', component: ListsComponent, title: 'title.lists' },
   { path: 'listas/:id', component: ListDetailComponent, title: 'title.list' },
-  { path: 'perfil', component: ProfileComponent, title: 'title.profile' },
+  { path: 'perfil', component: ProfileComponent, title: 'title.profile', canActivate: [authGuard] },
   { path: 'entrar', component: AuthComponent, title: 'title.auth' },
   { path: 'u/:id', component: FriendComponent, title: 'title.friend', data: { mode: 'user' } },
   { path: 'amigos', component: FriendsComponent, title: 'title.friends' },
