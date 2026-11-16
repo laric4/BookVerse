@@ -8,7 +8,10 @@ interface Pace {
   key: string;
   n: number;
   plural: boolean;
+  params?: Record<string, number>;
 }
+
+const DAY = 24 * 60 * 60 * 1000;
 
 @Component({
     selector: 'app-reading-goal',
@@ -46,14 +49,24 @@ export class ReadingGoalComponent {
     this.editing = false;
   }
 
-  /** Compara com o ritmo esperado para a data de hoje. */
+  /**
+   * Quanto falta e em que ritmo, contando a partir de hoje.
+   * (Comparar com 1º de janeiro deixava quem cria a meta no meio do ano "atrasado" logo de cara.)
+   */
   private pace(read: number, target: number): Pace {
-    if (read >= target) return { key: 'goal.done', n: 0, plural: false };
-    const start = new Date(this.year, 0, 1).getTime();
-    const end = new Date(this.year + 1, 0, 1).getTime();
-    const expected = Math.floor(((Date.now() - start) / (end - start)) * target);
-    const diff = read - expected;
-    if (diff === 0) return { key: 'goal.onPace', n: 0, plural: false };
-    return { key: diff > 0 ? 'goal.ahead' : 'goal.behind', n: Math.abs(diff), plural: true };
+    const left = target - read;
+    if (left <= 0) return { key: 'goal.done', n: 0, plural: false };
+    const daysLeft = Math.max(1, Math.ceil((new Date(this.year + 1, 0, 1).getTime() - Date.now()) / DAY));
+    // Perto do fim do ano o ritmo semanal é mais útil; antes disso, o mensal
+    const byWeek = daysLeft < 60;
+    const periods = byWeek ? Math.max(1, daysLeft / 7) : daysLeft / 30.44;
+    const rate = left / periods;
+    if (rate < 1) return { key: 'goal.left', n: left, plural: true };
+    return {
+      key: byWeek ? 'goal.leftWeek' : 'goal.leftMonth',
+      n: left,
+      plural: true,
+      params: { rate: Math.round(rate) },
+    };
   }
 }
