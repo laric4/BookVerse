@@ -21,6 +21,8 @@
     "module": "ES2022",
     "useDefineForClassFields": false
   },
+  // As funções do Supabase rodam em Deno, não fazem parte do app Angular
+  "exclude": ["supabase/functions", "node_modules", "dist"],
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
     "strictInjectionParameters": true,
