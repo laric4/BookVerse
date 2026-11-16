@@ -8,7 +8,7 @@ import { BookTitleService } from '../../services/book-title.service';
 import { OpenLibraryService } from '../../services/open-library.service';
 import { ProfileService } from '../../services/profile.service';
 import { SupabaseService } from '../../services/supabase.service';
-import { resizeImage } from '../../shared/image';
+import { readGif, resizeImage } from '../../shared/image';
 
 @Component({
     selector: 'app-profile',
@@ -22,9 +22,14 @@ export class ProfileComponent {
   readonly maxFavorites = MAX_FAVORITES;
   readonly libraryMap$ = this.library.map$;
 
+  /** Cores prontas para a página de perfil (o seletor ao lado aceita qualquer outra). */
+  readonly accents = ['#a3243f', '#d01f2f', '#d63a7a', '#7b3fc4', '#2f6fd6', '#1f8a8a', '#1f8a5c', '#c08a1e'];
+
   editing = false;
+  pickingColor = false;
+  /** Chave de tradução do erro de imagem ('' = sem erro) */
+  imageErrorKey = '';
   pickingFavorites = false;
-  imageError = false;
   /** Qual imagem está sendo enviada para a nuvem */
   uploading: 'avatar' | 'banner' | null = null;
   readonly search = new FormControl('', { nonNullable: true });
@@ -90,16 +95,26 @@ export class ProfileComponent {
     input.value = '';
     if (!file) return;
     this.uploading = kind;
-    this.imageError = false;
+    this.imageErrorKey = '';
     try {
-      const dataUrl = kind === 'avatar' ? await resizeImage(file, 320, 320) : await resizeImage(file, 1500, 500);
+      // Banner em GIF vai sem redimensionar, para continuar animado
+      const gif = kind === 'banner' && file.type === 'image/gif';
+      const dataUrl = gif
+        ? await readGif(file)
+        : kind === 'avatar'
+          ? await resizeImage(file, 320, 320)
+          : await resizeImage(file, 1500, 500);
       await this.profile.setImage(kind, dataUrl);
     } catch (e) {
       console.warn('[Bookverse] Falha ao trocar a imagem:', e);
-      this.imageError = true;
+      this.imageErrorKey = e instanceof Error && e.message === 'too big' ? 'profile.gifTooBig' : 'profile.imageError';
     } finally {
       this.uploading = null;
     }
+  }
+
+  setAccent(color: string | null): void {
+    this.profile.setAccent(color);
   }
 
   removeImage(kind: 'avatar' | 'banner'): void {

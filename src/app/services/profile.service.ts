@@ -11,6 +11,10 @@ function isImage(v: unknown): v is string {
   return typeof v === 'string' && (v.startsWith('data:image/') || v.startsWith('https://'));
 }
 
+export function isColor(v: unknown): v is string {
+  return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+}
+
 function isBook(v: unknown): v is Book {
   return isObject(v) && typeof v['id'] === 'string' && typeof v['title'] === 'string' && Array.isArray(v['authors']);
 }
@@ -28,6 +32,14 @@ export class ProfileService {
 
   update(patch: Partial<Pick<Profile, 'name' | 'bio'>>): void {
     this.commit({ ...this.state.value, ...patch });
+  }
+
+  /** Cor da página de perfil; `null` volta para a cor padrão do site. */
+  setAccent(color: string | null): void {
+    const next = { ...this.state.value };
+    if (color && isColor(color)) next.accent = color.toLowerCase();
+    else delete next.accent;
+    this.commit(next);
   }
 
   /**
@@ -85,6 +97,7 @@ export class ProfileService {
     };
     if (isImage(data['avatar'])) p.avatar = data['avatar'];
     if (isImage(data['banner'])) p.banner = data['banner'];
+    if (isColor(data['accent'])) p.accent = data['accent'];
     if (Array.isArray(data['favorites'])) p.favorites = data['favorites'].filter(isBook).slice(0, MAX_FAVORITES);
     this.commit(p);
     return true;

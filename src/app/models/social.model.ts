@@ -13,6 +13,8 @@ export interface Profile {
   banner?: string;
   /** Livros favoritos escolhidos pelo usuário, na ordem em que aparecem. */
   favorites?: Book[];
+  /** Cor escolhida para a página de perfil (#rrggbb). Só muda o perfil, não o resto do site. */
+  accent?: string;
 }
 
 export const MAX_FAVORITES = 6;

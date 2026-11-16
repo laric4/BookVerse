@@ -122,6 +122,8 @@ export class SyncService {
       goals: { ...local.goals, ...(remote?.goals ?? {}) },
       favorites: remote?.favorites?.length ? remote.favorites : local.favorites ?? [],
     };
+    const accent = remote?.accent || local.accent;
+    if (accent) merged.accent = accent;
 
     // Imagem: a da nuvem vence; se só existir no navegador, envia para o Storage
     for (const kind of ['avatar', 'banner'] as const) {
@@ -145,7 +147,8 @@ export class SyncService {
       JSON.stringify(remote.goals) !== JSON.stringify(merged.goals) ||
       JSON.stringify(remote.favorites) !== JSON.stringify(merged.favorites) ||
       (remote.avatar_url ?? undefined) !== merged.avatar ||
-      (remote.banner_url ?? undefined) !== merged.banner;
+      (remote.banner_url ?? undefined) !== merged.banner ||
+      (remote.accent ?? undefined) !== merged.accent;
     if (changed) this.cloud.saveProfile(merged);
   }
 

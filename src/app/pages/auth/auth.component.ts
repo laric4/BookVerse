@@ -27,6 +27,7 @@ function errorKey(error: AuthError): string {
 export class AuthComponent {
   mode: Mode = 'entrar';
   busy = false;
+  showPassword = false;
   /** Chave de tradução da mensagem */
   error = '';
   errorDetail = '';

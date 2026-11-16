@@ -34,20 +34,55 @@
     </div>
   </section>
 
-  <section>
-    <div class="section-head">
-      <h2>{{ 'home.popular' | t }}</h2>
-      <a routerLink="/buscar">{{ 'nav.search' | t }}</a>
+  <section class="discover">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" [attr.aria-selected]="tab === 'recomendados'" [class.active]="tab === 'recomendados'" (click)="tab = 'recomendados'">
+        {{ 'home.recommended' | t }}
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="tab === 'populares'" [class.active]="tab === 'populares'" (click)="tab = 'populares'">
+        {{ 'home.popular' | t }}
+      </button>
+      <a class="tabs-link" routerLink="/buscar">{{ 'nav.search' | t }}</a>
     </div>
 
-    <ng-container *ngIf="trending$ | async as trending; else loading">
-      <p class="notice" *ngIf="trending.error">
-        {{ 'home.popularError' | t }} <a routerLink="/buscar">{{ 'home.trySearch' | t }}</a>
-      </p>
-      <div class="grid">
-        <app-book-card *ngFor="let b of trending.books" [book]="b" [entry]="entries[b.id]"></app-book-card>
-      </div>
-    </ng-container>
+    <div role="tabpanel" *ngIf="tab === 'recomendados'">
+      <ng-container *ngIf="selected$ | async as selected">
+        <p class="sub">{{ 'home.themesHint' | t }}</p>
+        <div class="themes" role="group" [attr.aria-label]="'home.themesHint' | t">
+          <button
+            *ngFor="let theme of themes"
+            type="button"
+            class="theme"
+            [class.on]="selected.includes(theme.id)"
+            [attr.aria-pressed]="selected.includes(theme.id)"
+            (click)="toggleTheme(theme.id)"
+          >
+            {{ 'theme.' + theme.id | t }}
+          </button>
+        </div>
+
+        <p class="notice" *ngIf="!selected.length">{{ 'home.recEmpty' | t }}</p>
+        <ng-container *ngIf="selected.length">
+          <ng-container *ngIf="recommended$ | async as rec; else loading">
+            <p class="notice" *ngIf="rec.error">{{ 'home.recError' | t }}</p>
+            <div class="grid">
+              <app-book-card *ngFor="let b of rec.books" [book]="b" [entry]="entries[b.id]"></app-book-card>
+            </div>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </div>
+
+    <div role="tabpanel" *ngIf="tab === 'populares'">
+      <ng-container *ngIf="trending$ | async as trending; else loading">
+        <p class="notice" *ngIf="trending.error">
+          {{ 'home.popularError' | t }} <a routerLink="/buscar">{{ 'home.trySearch' | t }}</a>
+        </p>
+        <div class="grid">
+          <app-book-card *ngFor="let b of trending.books" [book]="b" [entry]="entries[b.id]"></app-book-card>
+        </div>
+      </ng-container>
+    </div>
   </section>
 </ng-container>
 

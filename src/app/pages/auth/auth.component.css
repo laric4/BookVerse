@@ -87,3 +87,34 @@ h1 {
 .alt .link {
   text-decoration: underline;
 }
+
+.password {
+  position: relative;
+  display: block;
+}
+
+.password input {
+  width: 100%;
+  padding-right: 2.6rem;
+}
+
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.eye:hover,
+.eye:focus-visible {
+  color: var(--text);
+}

@@ -40,3 +40,18 @@ export function resizeImage(file: File, width: number, height: number, quality =
     img.src = url;
   });
 }
+
+/** Maior GIF aceito para o banner (o GIF não é redimensionado, senão perde a animação). */
+export const MAX_GIF_BYTES = 5 * 1024 * 1024;
+
+/** Lê um GIF como data URL sem mexer nele, para manter a animação. */
+export function readGif(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (file.type !== 'image/gif') return reject(new Error('not a gif'));
+    if (file.size > MAX_GIF_BYTES) return reject(new Error('too big'));
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error ?? new Error('read failed'));
+    reader.readAsDataURL(file);
+  });
+}
