@@ -19,9 +19,12 @@ canvas {
   opacity: 0.5;
   /* Gradiente já é suave: sem filter blur nem mix-blend, que pesavam muito */
   will-change: transform;
+  /* Deslocamento com o mouse (--mx/--my vêm do componente); "translate" soma com a animação */
+  translate: calc(var(--mx, 0) * var(--depth) * -1px) calc(var(--my, 0) * var(--depth) * -1px);
 }
 
 .n1 {
+  --depth: 40;
   width: 70vmax;
   height: 50vmax;
   top: -15vmax;
@@ -31,6 +34,7 @@ canvas {
 }
 
 .n2 {
+  --depth: 25;
   width: 60vmax;
   height: 45vmax;
   bottom: -20vmax;
@@ -41,6 +45,7 @@ canvas {
 }
 
 .n3 {
+  --depth: 60;
   width: 35vmax;
   height: 30vmax;
   top: 30%;

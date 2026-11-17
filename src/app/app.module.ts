@@ -1,5 +1,7 @@
 import { PageColorDirective } from './shared/page-color.directive';
 import { RevealDirective } from './shared/reveal.directive';
+import { ShelfFillDirective } from './shared/shelf-fill.directive';
+import { CursorTrailComponent } from './shared/cursor-trail/cursor-trail.component';
 import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog.component';
 import { StarfieldComponent } from './shared/starfield/starfield.component';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -60,6 +62,8 @@ import { SpicePipe, StarsPipe } from './shared/stars.pipe';
         PluralPipe,
         PageColorDirective,
         RevealDirective,
+        ShelfFillDirective,
+        CursorTrailComponent,
         StarfieldComponent,
         ConfirmDialogComponent,
     ],

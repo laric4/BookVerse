@@ -1,4 +1,5 @@
 <app-starfield></app-starfield>
+<app-cursor-trail></app-cursor-trail>
 
 <!-- Primeira tela: só o texto. Os livros ficam na estante logo abaixo e aparecem ao rolar. -->
 <section class="hero">
@@ -26,10 +27,13 @@
         <h2>{{ 'home.recent' | t }}</h2>
         <a routerLink="/estante">{{ 'common.seeAll' | t }}</a>
       </div>
-      <div class="shelf" appReveal>
+      <div class="shelf" appReveal appShelfFill [count]="recent.length" #fillRecent="shelfFill">
         <div class="slot" *ngFor="let e of recent; let i = index" [style.--i]="i">
           <app-book-card [book]="e.book" [entry]="e" [showInfo]="false"></app-book-card>
         </div>
+        <ng-container *ngFor="let f of fillRecent.slots">
+          <ng-container *ngTemplateOutlet="decor; context: { $implicit: f, start: recent.length }"></ng-container>
+        </ng-container>
       </div>
     </ng-container>
   </section>
@@ -67,10 +71,13 @@
         <div appReveal class="shelf-wrap" *ngIf="selected.length">
           <ng-container *ngIf="recommended$ | async as rec; else loading">
             <p class="notice" *ngIf="rec.error">{{ 'home.recError' | t }}</p>
-            <div class="shelf" *ngIf="rec.books.length">
+            <div class="shelf" *ngIf="rec.books.length" appShelfFill [count]="rec.books.length" #fillRec="shelfFill">
               <div class="slot" *ngFor="let b of rec.books; let i = index" [style.--i]="i">
                 <app-book-card [book]="b" [entry]="entries[b.id]" [showInfo]="false"></app-book-card>
               </div>
+              <ng-container *ngFor="let f of fillRec.slots">
+                <ng-container *ngTemplateOutlet="decor; context: { $implicit: f, start: rec.books.length }"></ng-container>
+              </ng-container>
             </div>
           </ng-container>
         </div>
@@ -83,10 +90,13 @@
           <p class="notice" *ngIf="trending.error">
             {{ 'home.popularError' | t }} <a routerLink="/buscar">{{ 'home.trySearch' | t }}</a>
           </p>
-          <div class="shelf" *ngIf="trending.books.length">
+          <div class="shelf" *ngIf="trending.books.length" appShelfFill [count]="trending.books.length" #fillPop="shelfFill">
             <div class="slot" *ngFor="let b of trending.books; let i = index" [style.--i]="i">
               <app-book-card [book]="b" [entry]="entries[b.id]" [showInfo]="false"></app-book-card>
             </div>
+            <ng-container *ngFor="let f of fillPop.slots">
+              <ng-container *ngTemplateOutlet="decor; context: { $implicit: f, start: trending.books.length }"></ng-container>
+            </ng-container>
           </div>
         </ng-container>
       </div>
@@ -162,5 +172,13 @@
     <div class="slot" *ngFor="let _ of placeholders; let i = index" [style.--i]="i">
       <div class="skeleton cover-skeleton"></div>
     </div>
+  </div>
+</ng-template>
+
+<!-- Enfeite que ocupa um espaço vazio da última prateleira (varia entre 4 tipos) -->
+<ng-template #decor let-f let-start="start">
+  <div class="slot decor" [attr.data-v]="(start + f) % 4" [style.--i]="start + f" aria-hidden="true">
+    <span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span>
+    <span class="obj"></span>
   </div>
 </ng-template>

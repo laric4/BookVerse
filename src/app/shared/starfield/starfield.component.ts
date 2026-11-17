@@ -53,6 +53,15 @@ export class StarfieldComponent implements AfterViewInit, OnDestroy {
   private dpr = 1;
   private reduced = false;
   private resizeTimer = 0;
+  /** Posição do mouse de -1 a 1 (alvo) e a posição suavizada que o fundo segue */
+  private mouse = { x: 0, y: 0 };
+  private eased = { x: 0, y: 0 };
+
+  private readonly onPointer = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    this.mouse.x = (e.clientX / this.width) * 2 - 1;
+    this.mouse.y = (e.clientY / this.height) * 2 - 1;
+  };
 
   private readonly onResize = () => {
     // Espera o redimensionamento terminar antes de recriar as estrelas
@@ -65,7 +74,10 @@ export class StarfieldComponent implements AfterViewInit, OnDestroy {
     if (!document.hidden && !this.reduced) this.start();
   };
 
-  constructor(private zone: NgZone) {}
+  constructor(
+    private zone: NgZone,
+    private host: ElementRef<HTMLElement>,
+  ) {}
 
   ngAfterViewInit(): void {
     if (typeof window === 'undefined') return;
@@ -76,7 +88,10 @@ export class StarfieldComponent implements AfterViewInit, OnDestroy {
     this.resize();
     window.addEventListener('resize', this.onResize);
     document.addEventListener('visibilitychange', this.onVisibility);
-    if (!this.reduced) this.start();
+    if (!this.reduced) {
+      this.zone.runOutsideAngular(() => window.addEventListener('pointermove', this.onPointer, { passive: true }));
+      this.start();
+    }
   }
 
   ngOnDestroy(): void {
@@ -85,6 +100,7 @@ export class StarfieldComponent implements AfterViewInit, OnDestroy {
     if (typeof window === 'undefined') return;
     window.removeEventListener('resize', this.onResize);
     document.removeEventListener('visibilitychange', this.onVisibility);
+    window.removeEventListener('pointermove', this.onPointer);
     document.body.classList.remove('starry');
   }
 
@@ -99,6 +115,7 @@ export class StarfieldComponent implements AfterViewInit, OnDestroy {
     this.frame = requestAnimationFrame((t) => this.loop(t));
     if (time - this.last < FRAME_MS) return;
     this.last = time;
+    this.follow();
     this.draw(time);
   }
 
@@ -147,6 +164,19 @@ export class StarfieldComponent implements AfterViewInit, OnDestroy {
     this.draw(this.last);
   }
 
+  /** O fundo vai atrás do mouse devagar, como se estivesse boiando na água */
+  private follow(): void {
+    const dx = this.mouse.x - this.eased.x;
+    const dy = this.mouse.y - this.eased.y;
+    if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) return;
+    this.eased.x += dx * 0.06;
+    this.eased.y += dy * 0.06;
+    // As nebulosas (CSS) leem essas variáveis
+    const style = this.host.nativeElement.style;
+    style.setProperty('--mx', this.eased.x.toFixed(3));
+    style.setProperty('--my', this.eased.y.toFixed(3));
+  }
+
   private draw(time: number): void {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -157,8 +187,11 @@ export class StarfieldComponent implements AfterViewInit, OnDestroy {
     for (const s of this.stars) {
       // Deriva lenta para a esquerda e um pouco para cima, com paralaxe
       const drift = this.reduced ? 0 : t * (2 + s.depth * 10);
-      const x = (((s.x - drift) % this.width) + this.width) % this.width;
-      const y = (((s.y - drift * 0.25) % this.height) + this.height) % this.height;
+      // Paralaxe com o mouse: estrelas próximas se deslocam mais
+      const px = -this.eased.x * (6 + s.depth * 28);
+      const py = -this.eased.y * (6 + s.depth * 28);
+      const x = (((s.x - drift + px) % this.width) + this.width) % this.width;
+      const y = (((s.y - drift * 0.25 + py) % this.height) + this.height) % this.height;
       const twinkle = this.reduced ? 0.8 : 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
       ctx.globalAlpha = (0.35 + s.depth * 0.65) * twinkle;
       ctx.drawImage(this.sprites[s.sprite], x - s.size / 2, y - s.size / 2, s.size, s.size);
