@@ -175,10 +175,100 @@
   </div>
 </ng-template>
 
-<!-- Enfeite que ocupa um espaço vazio da última prateleira (varia entre 4 tipos) -->
+<!-- Enfeite que ocupa um espaço vazio da última prateleira (varia entre vários tipos) -->
 <ng-template #decor let-f let-start="start">
-  <div class="slot decor" [attr.data-v]="(start + f) % 4" [style.--i]="start + f" aria-hidden="true">
-    <span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span>
-    <span class="obj"></span>
+  <div class="slot decor" *ngIf="decorKinds[(start + f) % decorKinds.length] as kind" [attr.data-v]="kind" [style.--i]="start + f" aria-hidden="true">
+    <ng-container [ngSwitch]="kind">
+      <!-- Busto de mármore sobre dois livros deitados -->
+      <ng-container *ngSwitchCase="'bust'">
+        <svg class="art bust" viewBox="0 0 60 70">
+          <path d="M7 63 Q9 47 23 44 L37 44 Q51 47 53 63 Z" fill="#e6dfd2" />
+          <path d="M30 44 L37 44 Q51 47 53 63 L30 63 Z" fill="#000" opacity=".16" />
+          <rect x="25" y="33" width="10" height="13" fill="#ddd5c6" />
+          <ellipse cx="30" cy="24" rx="11" ry="13" fill="#ece6db" />
+          <path d="M30 11 A11 13 0 0 1 30 37 Z" fill="#000" opacity=".14" />
+          <g fill="#e2dbcd">
+            <circle cx="21" cy="17" r="5" /><circle cx="26" cy="12" r="5.2" /><circle cx="32" cy="11" r="5.2" />
+            <circle cx="38" cy="14" r="5" /><circle cx="41" cy="20" r="3.8" /><circle cx="19" cy="23" r="3.6" />
+          </g>
+          <path d="M30 22 L28 29 L31 29" stroke="#b9b0a0" stroke-width="1" fill="none" />
+          <rect x="14" y="63" width="32" height="6" rx="1" fill="#d6cebf" />
+        </svg>
+        <span class="lay" style="--c: #2f3a5c; --w: 92%">Persuasão</span>
+        <span class="lay" style="--c: #e8e1d3; --t: #3a2c22; --w: 100%">Jane Eyre</span>
+      </ng-container>
+
+      <!-- Relógio antigo (marca a hora de verdade) sobre um livro -->
+      <ng-container *ngSwitchCase="'clock'">
+        <svg class="art clock" viewBox="0 0 60 66">
+          <circle cx="30" cy="30" r="28" fill="#3a2a1c" />
+          <circle cx="30" cy="30" r="25" fill="#c49a5a" />
+          <circle cx="30" cy="30" r="23" fill="#f1e6cf" />
+          <g fill="#3a2c22" font-size="7" font-family="Georgia, serif" text-anchor="middle">
+            <text x="30" y="14">12</text><text x="47" y="32.5">3</text><text x="30" y="51">6</text><text x="13" y="32.5">9</text>
+          </g>
+          <line class="hand hour" x1="30" y1="30" x2="30" y2="19" [style.animation-delay.s]="clock.hour" />
+          <line class="hand minute" x1="30" y1="30" x2="30" y2="11" [style.animation-delay.s]="clock.minute" />
+          <circle cx="30" cy="30" r="1.8" fill="#3a2c22" />
+          <path d="M14 54 L10 64 M46 54 L50 64" stroke="#3a2a1c" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <span class="lay" style="--c: #6b1f2e; --w: 96%">Drácula</span>
+      </ng-container>
+
+      <!-- Estatueta branca sobre uma pilha de clássicos -->
+      <ng-container *ngSwitchCase="'figurine'">
+        <svg class="art figurine" viewBox="0 0 24 44">
+          <path
+            d="M9 2 Q12 0 15 2 L15 6 Q19 8 19 13 Q18 18 16 20 Q20 26 19 32 Q18 38 15 41 L9 41 Q6 38 5 32 Q4 26 8 20 Q6 18 5 13 Q5 8 9 6 Z"
+            fill="#ece6dc"
+          />
+          <path d="M12 0.6 Q15 1 15 2 L15 6 Q19 8 19 13 Q18 18 16 20 Q20 26 19 32 Q18 38 15 41 L12 41 Z" fill="#000" opacity=".13" />
+          <rect x="6" y="41" width="12" height="3" rx="0.5" fill="#d8d0c2" />
+        </svg>
+        <span class="lay" style="--c: #3b2a5c; --w: 86%">Emma</span>
+        <span class="lay" style="--c: #1f3d36; --w: 94%">Carmilla</span>
+        <span class="lay" style="--c: #e2d8c6; --t: #3a2c22; --w: 100%">Dom Casmurro</span>
+      </ng-container>
+
+      <!-- Rosa num vasinho de vidro, ao lado de dois livros em pé -->
+      <ng-container *ngSwitchCase="'rose'">
+        <span class="sp"></span><span class="sp"></span>
+        <svg class="art rose" viewBox="0 0 30 72">
+          <path d="M15 22 Q14 40 15 52" stroke="#2f5a32" stroke-width="1.6" fill="none" />
+          <path d="M15 34 Q8 30 6 34 Q10 37 15 35 Z M15 42 Q22 38 24 41 Q20 45 15 43 Z" fill="#3c6e3f" />
+          <g>
+            <circle cx="15" cy="15" r="8" fill="#7e1124" />
+            <circle cx="12.5" cy="13" r="5" fill="#a0182f" />
+            <circle cx="17.5" cy="13.5" r="4.6" fill="#b51f38" />
+            <circle cx="15" cy="11" r="3.4" fill="#cf2a45" />
+            <path d="M13 11 Q15 8 17 11" stroke="#7e1124" stroke-width=".8" fill="none" />
+          </g>
+          <path
+            d="M10 50 L20 50 L21 54 Q24 58 23 64 Q22 70 15 70 Q8 70 7 64 Q6 58 9 54 Z"
+            fill="rgba(200, 220, 255, 0.18)"
+            stroke="rgba(230, 240, 255, 0.45)"
+            stroke-width=".8"
+          />
+          <path d="M8.5 60 Q8 65 11 68" stroke="rgba(255,255,255,.5)" stroke-width=".8" fill="none" />
+        </svg>
+      </ng-container>
+
+      <!-- Maçã vermelha encostada em dois livros -->
+      <ng-container *ngSwitchCase="'apple'">
+        <span class="sp"></span><span class="sp"></span><span class="sp"></span>
+        <svg class="art apple" viewBox="0 0 40 42">
+          <path d="M20 10 Q20 5 23 2" stroke="#4a2e1a" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M22 7 Q29 2 33 6 Q28 11 22 7 Z" fill="#4f7a34" />
+          <path d="M20 11 Q12 6 6 12 Q1 19 4 29 Q8 41 16 41 Q18 40 20 39 Q22 40 24 41 Q32 41 36 29 Q39 19 34 12 Q28 6 20 11 Z" fill="#a3122b" />
+          <path d="M20 11 Q28 6 34 12 Q39 19 36 29 Q32 41 24 41 Q22 40 20 39 Z" fill="#000" opacity=".22" />
+          <ellipse cx="11" cy="18" rx="3" ry="5" fill="#fff" opacity=".35" transform="rotate(20 11 18)" />
+        </svg>
+      </ng-container>
+
+      <ng-container *ngSwitchDefault>
+        <span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span>
+        <span class="obj"></span>
+      </ng-container>
+    </ng-container>
   </div>
 </ng-template>
