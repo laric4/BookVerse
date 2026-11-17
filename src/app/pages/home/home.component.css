@@ -1,6 +1,14 @@
+/* A primeira tela é só o texto; a estante começa depois da dobra */
 .hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 3rem 0 3.5rem;
+  min-height: calc(100vh - 7rem);
+  min-height: calc(100svh - 7rem);
+  padding: 2rem 0 5rem;
 }
 
 .hero h1 {
@@ -29,13 +37,53 @@
   flex-wrap: wrap;
 }
 
-app-reading-goal {
-  display: block;
-  margin-bottom: 2.5rem;
+.scroll-cue {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
-section:not(:empty) + section {
-  margin-top: 2.5rem;
+.scroll-cue:hover {
+  color: var(--text);
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  animation: bob 1.8s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translate(4px, 4px);
+  }
+}
+
+.books {
+  scroll-margin-top: 5rem;
+}
+
+.books section:not(:empty),
+app-reading-goal {
+  display: block;
+  margin-bottom: 3.5rem;
 }
 
 .tabs {
@@ -339,4 +387,119 @@ section:not(:empty) + section {
 .note {
   font-size: 0.82rem;
   color: var(--muted);
+}
+
+/* ---------- estante escura (só na home) ---------- */
+
+/*
+ * Cada livro tem largura fixa, então a altura de cada prateleira é conhecida e as tábuas
+ * são desenhadas no fundo com um gradiente que se repete a cada "fileira" de livros.
+ */
+.shelf {
+  --book-w: 118px;
+  --book-h: calc(var(--book-w) * 1.5);
+  --gap-y: 46px;
+  --period: calc(var(--book-h) + var(--gap-y));
+
+  /* contexto próprio: a sombra dos livros (z-index -1) fica sobre o fundo da estante */
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--book-w));
+  justify-content: center;
+  column-gap: 1.6rem;
+  row-gap: var(--gap-y);
+  /* topo menor que (gap - tábua) para não aparecer pedaço de tábua acima da 1ª fileira */
+  padding: 22px 1.75rem calc(var(--gap-y) - 6px);
+  border-radius: 10px;
+  border: 1px solid #241a38;
+  background:
+    /* tábuas */
+    linear-gradient(
+        to bottom,
+        transparent 0 var(--book-h),
+        #4b3672 var(--book-h) calc(var(--book-h) + 2px),
+        #2c1f46 calc(var(--book-h) + 2px) calc(var(--book-h) + 12px),
+        #150e25 calc(var(--book-h) + 12px) calc(var(--book-h) + 18px),
+        rgba(0, 0, 0, 0.5) calc(var(--book-h) + 18px),
+        transparent calc(var(--book-h) + 30px)
+      )
+      0 0 / 100% var(--period) repeat content-box border-box,
+    /* luz roxa vinda de cima */
+    radial-gradient(ellipse at 50% -10%, rgba(150, 100, 240, 0.18), transparent 60%),
+    /* fundo do móvel */
+    linear-gradient(180deg, #120c21, #0a0714);
+  box-shadow:
+    inset 0 0 0 10px #160f27,
+    inset 0 0 0 11px #2a1f40,
+    inset 0 24px 40px rgba(0, 0, 0, 0.6),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.shelf-wrap > .notice {
+  margin-bottom: 1rem;
+}
+
+.slot {
+  position: relative;
+  width: var(--book-w);
+  height: var(--book-h);
+}
+
+/* Na estante só a capa: nota e curtida ficam para a página do livro */
+.slot ::ng-deep .activity {
+  display: none;
+}
+
+/* Sombrinha onde o livro encosta na tábua */
+.slot::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -3px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  filter: blur(3px);
+  z-index: -1;
+}
+
+/* Os livros só entram quando a estante aparece na tela, um depois do outro */
+.reveal:not(.revealed) .slot {
+  opacity: 0;
+}
+
+.revealed .slot {
+  animation: place-book 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  animation-delay: calc(min(var(--i, 0), 16) * 55ms + 200ms);
+}
+
+@keyframes place-book {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) rotate(-5deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) rotate(0.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .shelf {
+    --book-w: 92px;
+    --gap-y: 40px;
+    column-gap: 0.8rem;
+    padding: 18px 0.9rem calc(var(--gap-y) - 6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal:not(.revealed) .slot {
+    opacity: 1;
+  }
 }

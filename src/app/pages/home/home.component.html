@@ -1,5 +1,6 @@
 <app-starfield></app-starfield>
 
+<!-- Primeira tela: só o texto. Os livros ficam na estante logo abaixo e aparecem ao rolar. -->
 <section class="hero">
   <h1>
     {{ 'home.hero1' | t }}<br />
@@ -11,33 +12,30 @@
     <a class="btn btn-primary" routerLink="/buscar">{{ 'home.findBook' | t }}</a>
     <a class="btn" routerLink="/estante">{{ 'home.seeShelf' | t }}</a>
   </div>
+  <button type="button" class="scroll-cue" (click)="books.scrollIntoView({ behavior: 'smooth', block: 'start' })">
+    <span>{{ 'home.scrollCue' | t }}</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </button>
 </section>
 
-<app-reading-goal *ngIf="loggedIn$ | async"></app-reading-goal>
-
+<div class="books" #books>
 <ng-container *ngIf="libraryMap$ | async as entries">
-  <section *ngIf="friendsFeed$ | async as feed">
-    <ng-container *ngIf="feed.length">
-      <div class="section-head">
-        <h2>{{ 'home.friendsNews' | t }}</h2>
-        <a routerLink="/amigos">{{ 'common.seeAll' | t }}</a>
+  <section *ngIf="recent$ | async as recent">
+    <ng-container *ngIf="recent.length">
+      <div class="section-head" appReveal>
+        <h2>{{ 'home.recent' | t }}</h2>
+        <a routerLink="/estante">{{ 'common.seeAll' | t }}</a>
       </div>
-      <app-review-card *ngFor="let item of feed" [item]="item"></app-review-card>
+      <div class="shelf" appReveal>
+        <div class="slot" *ngFor="let e of recent; let i = index" [style.--i]="i">
+          <app-book-card [book]="e.book" [entry]="e" [showInfo]="false"></app-book-card>
+        </div>
+      </div>
     </ng-container>
   </section>
 
-  <section *ngIf="recent$ | async as recent">
-    <div class="section-head" *ngIf="recent.length">
-      <h2>{{ 'home.recent' | t }}</h2>
-      <a routerLink="/estante">{{ 'common.seeAll' | t }}</a>
-    </div>
-    <div class="grid" *ngIf="recent.length">
-      <app-book-card *ngFor="let e of recent" [book]="e.book" [entry]="e"></app-book-card>
-    </div>
-  </section>
-
   <section class="discover">
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" appReveal>
       <button type="button" role="tab" [attr.aria-selected]="tab === 'recomendados'" [class.active]="tab === 'recomendados'" (click)="tab = 'recomendados'">
         {{ 'home.recommended' | t }}
       </button>
@@ -49,42 +47,62 @@
 
     <div role="tabpanel" *ngIf="tab === 'recomendados'">
       <ng-container *ngIf="selected$ | async as selected">
-        <p class="sub">{{ 'home.themesHint' | t }}</p>
-        <div class="themes" role="group" [attr.aria-label]="'home.themesHint' | t">
-          <button
-            *ngFor="let theme of themes"
-            type="button"
-            class="theme"
-            [class.on]="selected.includes(theme.id)"
-            [attr.aria-pressed]="selected.includes(theme.id)"
-            (click)="toggleTheme(theme.id)"
-          >
-            {{ 'theme.' + theme.id | t }}
-          </button>
+        <div appReveal>
+          <p class="sub">{{ 'home.themesHint' | t }}</p>
+          <div class="themes" role="group" [attr.aria-label]="'home.themesHint' | t">
+            <button
+              *ngFor="let theme of themes"
+              type="button"
+              class="theme"
+              [class.on]="selected.includes(theme.id)"
+              [attr.aria-pressed]="selected.includes(theme.id)"
+              (click)="toggleTheme(theme.id)"
+            >
+              {{ 'theme.' + theme.id | t }}
+            </button>
+          </div>
         </div>
 
         <p class="notice" *ngIf="!selected.length">{{ 'home.recEmpty' | t }}</p>
-        <ng-container *ngIf="selected.length">
+        <div appReveal class="shelf-wrap" *ngIf="selected.length">
           <ng-container *ngIf="recommended$ | async as rec; else loading">
             <p class="notice" *ngIf="rec.error">{{ 'home.recError' | t }}</p>
-            <div class="grid">
-              <app-book-card *ngFor="let b of rec.books" [book]="b" [entry]="entries[b.id]"></app-book-card>
+            <div class="shelf" *ngIf="rec.books.length">
+              <div class="slot" *ngFor="let b of rec.books; let i = index" [style.--i]="i">
+                <app-book-card [book]="b" [entry]="entries[b.id]" [showInfo]="false"></app-book-card>
+              </div>
             </div>
           </ng-container>
-        </ng-container>
+        </div>
       </ng-container>
     </div>
 
     <div role="tabpanel" *ngIf="tab === 'populares'">
-      <ng-container *ngIf="trending$ | async as trending; else loading">
-        <p class="notice" *ngIf="trending.error">
-          {{ 'home.popularError' | t }} <a routerLink="/buscar">{{ 'home.trySearch' | t }}</a>
-        </p>
-        <div class="grid">
-          <app-book-card *ngFor="let b of trending.books" [book]="b" [entry]="entries[b.id]"></app-book-card>
-        </div>
-      </ng-container>
+      <div appReveal class="shelf-wrap">
+        <ng-container *ngIf="trending$ | async as trending; else loading">
+          <p class="notice" *ngIf="trending.error">
+            {{ 'home.popularError' | t }} <a routerLink="/buscar">{{ 'home.trySearch' | t }}</a>
+          </p>
+          <div class="shelf" *ngIf="trending.books.length">
+            <div class="slot" *ngFor="let b of trending.books; let i = index" [style.--i]="i">
+              <app-book-card [book]="b" [entry]="entries[b.id]" [showInfo]="false"></app-book-card>
+            </div>
+          </div>
+        </ng-container>
+      </div>
     </div>
+  </section>
+
+  <app-reading-goal *ngIf="loggedIn$ | async" appReveal></app-reading-goal>
+
+  <section *ngIf="friendsFeed$ | async as feed">
+    <ng-container *ngIf="feed.length">
+      <div class="section-head" appReveal>
+        <h2>{{ 'home.friendsNews' | t }}</h2>
+        <a routerLink="/amigos">{{ 'common.seeAll' | t }}</a>
+      </div>
+      <app-review-card *ngFor="let item of feed" [item]="item" appReveal></app-review-card>
+    </ng-container>
   </section>
 </ng-container>
 
@@ -137,9 +155,12 @@
     </div>
   </section>
 </ng-container>
+</div>
 
 <ng-template #loading>
-  <div class="grid" aria-busy="true" [attr.aria-label]="'common.loading' | t">
-    <div class="skeleton cover-skeleton" *ngFor="let _ of placeholders"></div>
+  <div class="shelf" aria-busy="true" [attr.aria-label]="'common.loading' | t">
+    <div class="slot" *ngFor="let _ of placeholders; let i = index" [style.--i]="i">
+      <div class="skeleton cover-skeleton"></div>
+    </div>
   </div>
 </ng-template>

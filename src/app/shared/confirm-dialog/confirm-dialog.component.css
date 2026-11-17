@@ -1,0 +1,48 @@
+.confirm {
+  margin: auto;
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(198, 164, 255, 0.08);
+}
+
+.confirm[open] {
+  animation: pop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.confirm::backdrop {
+  background: rgba(6, 4, 12, 0.7);
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+
+p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.danger {
+  background: color-mix(in srgb, var(--heart) 22%, var(--surface-2));
+  color: var(--heart);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--heart) 55%, transparent);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+}

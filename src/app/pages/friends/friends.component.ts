@@ -5,6 +5,8 @@ import { PersonResult, initials } from '../../models/social.model';
 import { ProfileService } from '../../services/profile.service';
 import { SocialService } from '../../services/social.service';
 import { SupabaseService } from '../../services/supabase.service';
+import { I18nService } from '../../i18n/i18n.service';
+import { ConfirmService } from '../../shared/confirm-dialog/confirm.service';
 
 interface SearchView {
   /** Termo curto demais: não mostra nada */
@@ -51,6 +53,8 @@ export class FriendsComponent {
     private profile: ProfileService,
     private social: SocialService,
     readonly cloud: SupabaseService,
+    private confirm: ConfirmService,
+    private i18n: I18nService,
   ) {
     // Com conta, traz as leituras mais recentes de quem você segue
     void this.social.refresh();
@@ -73,7 +77,15 @@ export class FriendsComponent {
     }
   }
 
-  unfollow(person: PersonResult): void {
+  async unfollow(person: PersonResult): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: this.i18n.t('friend.confirmUnfollow', { name: person.name }),
+      message: this.i18n.t('friend.unfollowMsg'),
+      confirmText: this.i18n.t('friend.unfollow'),
+      cancelText: this.i18n.t('common.cancel'),
+      danger: true,
+    });
+    if (!ok) return;
     this.social.unfollow(person.id);
   }
 }

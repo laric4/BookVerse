@@ -23,7 +23,9 @@
       </div>
       <div class="follow">
         <p class="sub" *ngIf="vm.isMe">{{ 'friend.isMe' | t }}</p>
-        <ng-container *ngIf="!vm.isMe">
+        <!-- Sem conta não dá para seguir: só o convite para entrar -->
+        <a *ngIf="!vm.isMe && !(loggedIn$ | async)" class="btn-follow" routerLink="/entrar">{{ 'friend.signInToFollow' | t }}</a>
+        <ng-container *ngIf="!vm.isMe && (loggedIn$ | async)">
           <button *ngIf="!vm.following" type="button" class="btn-follow" (click)="follow(p)">+ {{ 'friend.follow' | t }}</button>
           <ng-container *ngIf="vm.following">
             <!-- "Seguindo"; ao passar o mouse vira "Deixar de seguir" -->
