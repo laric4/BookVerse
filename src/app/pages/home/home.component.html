@@ -1,3 +1,5 @@
+<app-starfield></app-starfield>
+
 <section class="hero">
   <h1>
     {{ 'home.hero1' | t }}<br />
@@ -11,7 +13,7 @@
   </div>
 </section>
 
-<app-reading-goal></app-reading-goal>
+<app-reading-goal *ngIf="loggedIn$ | async"></app-reading-goal>
 
 <ng-container *ngIf="libraryMap$ | async as entries">
   <section *ngIf="friendsFeed$ | async as feed">
@@ -82,6 +84,56 @@
           <app-book-card *ngFor="let b of trending.books" [book]="b" [entry]="entries[b.id]"></app-book-card>
         </div>
       </ng-container>
+    </div>
+  </section>
+</ng-container>
+
+<ng-container *ngIf="lang$ | async as lang">
+  <section class="extras" aria-labelledby="facts-title">
+    <header class="extras-head" appReveal>
+      <span class="eyebrow">✦ {{ 'home.factsEyebrow' | t }}</span>
+      <h2 id="facts-title">{{ 'home.factsTitle' | t }}</h2>
+      <p>{{ 'home.factsLead' | t }}</p>
+    </header>
+
+    <div class="facts">
+      <article class="fact" *ngFor="let f of funFacts; let i = index" appReveal [revealDelay]="(i % 4) * 110">
+        <span class="fact-icon" aria-hidden="true">{{ f.icon }}</span>
+        <h3>{{ f.title[lang] }}</h3>
+        <p>{{ f.text[lang] }}</p>
+      </article>
+    </div>
+
+    <header class="extras-head" appReveal>
+      <span class="eyebrow">🎬 {{ 'home.filmsEyebrow' | t }}</span>
+      <h2>{{ 'home.filmsTitle' | t }}</h2>
+      <p>{{ 'home.filmsLead' | t }}</p>
+    </header>
+
+    <div class="films">
+      <a
+        class="film"
+        *ngFor="let a of adaptations; let i = index"
+        appReveal
+        [revealDelay]="(i % 4) * 110"
+        routerLink="/buscar"
+        [queryParams]="{ q: a.query }"
+        [attr.aria-label]="('home.filmSearch' | t: { title: a.title[lang] })"
+      >
+        <div class="film-book" [style.--c1]="a.colors[0]" [style.--c2]="a.colors[1]" aria-hidden="true">
+          <span class="fb-title">{{ a.title[lang] }}</span>
+          <span class="fb-author">{{ a.author }}</span>
+        </div>
+        <div class="film-info">
+          <h3>{{ a.title[lang] }}</h3>
+          <p class="years">
+            <span>📖 {{ a.bookYear }}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span>🎬 {{ a.filmYear }}</span>
+          </p>
+          <p class="note">{{ a.note[lang] }}</p>
+        </div>
+      </a>
     </div>
   </section>
 </ng-container>

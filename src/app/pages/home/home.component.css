@@ -120,3 +120,225 @@ section:not(:empty) + section {
 .notice {
   margin-bottom: 1rem;
 }
+
+/* Título com brilho suave sobre o céu estrelado */
+.hero h1 {
+  text-shadow: 0 0 28px rgba(160, 110, 255, 0.35);
+}
+
+.hero-script {
+  background: linear-gradient(90deg, #c6a4ff, #f3b8e6, #c6a4ff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+  padding: 0 0.15em;
+}
+
+@keyframes shine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* ---------- curiosidades e filmes ---------- */
+
+.extras {
+  margin-top: 5rem;
+}
+
+.extras-head {
+  text-align: center;
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+}
+
+.extras-head + .facts,
+.extras-head + .films {
+  margin-top: 0;
+}
+
+.facts + .extras-head {
+  margin-top: 5rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+  margin-bottom: 0.5rem;
+}
+
+.extras-head h2 {
+  font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+  margin-bottom: 0.5rem;
+}
+
+.extras-head p {
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.fact {
+  position: relative;
+  padding: 1.25rem 1.25rem 1.4rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--surface-2) 85%, transparent), color-mix(in srgb, var(--surface) 70%, transparent));
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+.fact.revealed {
+  transition: opacity 0.8s ease, transform 0.35s ease, filter 0.8s ease, border-color 0.25s, box-shadow 0.25s;
+}
+
+.fact::before {
+  content: '';
+  position: absolute;
+  inset: -40% -40% auto auto;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(198, 164, 255, 0.25), transparent 70%);
+  transition: transform 0.4s;
+}
+
+.fact:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-soft);
+  box-shadow: 0 10px 30px rgba(120, 70, 220, 0.25);
+}
+
+.fact:hover::before {
+  transform: scale(1.6);
+}
+
+.fact-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--surface-3);
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.fact h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+}
+
+.fact p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.films {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.film {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(8px);
+  perspective: 700px;
+}
+
+.film.revealed {
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s ease, border-color 0.25s;
+}
+
+.film:hover,
+.film:focus-visible {
+  border-color: var(--accent-soft);
+}
+
+/* Capa desenhada que "abre" como livro ao passar o mouse */
+.film-book {
+  position: relative;
+  flex: none;
+  width: 78px;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.5rem 0.45rem 0.45rem 0.65rem;
+  border-radius: 2px 5px 5px 2px;
+  background: linear-gradient(150deg, var(--c1), var(--c2));
+  color: #fff;
+  box-shadow: inset 5px 0 0 rgba(0, 0, 0, 0.3), 3px 3px 0 -1px #efe8dc, 5px 5px 0 -2px #d9d0c2, 0 8px 18px rgba(0, 0, 0, 0.45);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s;
+}
+
+.film:hover .film-book,
+.film:focus-visible .film-book {
+  transform: rotateY(-28deg) rotateZ(-2deg) translateX(4px);
+  box-shadow: inset 5px 0 0 rgba(0, 0, 0, 0.3), 5px 2px 0 -1px #efe8dc, 8px 4px 0 -2px #d9d0c2, 11px 6px 0 -3px #c4baab,
+    16px 14px 24px rgba(0, 0, 0, 0.5);
+}
+
+.fb-title {
+  font-family: var(--font-serif);
+  font-size: 0.62rem;
+  line-height: 1.2;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.fb-author {
+  font-size: 0.5rem;
+  opacity: 0.85;
+}
+
+.film-info {
+  min-width: 0;
+}
+
+.film-info h3 {
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.years {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-soft);
+  margin-bottom: 0.4rem;
+}
+
+.arrow {
+  color: var(--muted);
+  transition: transform 0.3s;
+}
+
+.film:hover .arrow {
+  transform: translateX(4px);
+}
+
+.note {
+  font-size: 0.82rem;
+  color: var(--muted);
+}

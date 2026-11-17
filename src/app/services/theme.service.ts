@@ -4,7 +4,7 @@ import { loadJson, saveJson } from './storage';
 
 const KEY = 'marcador:tema';
 
-/** "bordo" é o visual padrão; "escuro" deixa tudo quase preto, para ler à noite. */
+/** "bordo" é o visual padrão (hoje roxo; o nome ficou por compatibilidade com o que já está salvo); "escuro" deixa tudo quase preto, para ler à noite. */
 export type Theme = 'bordo' | 'escuro';
 
 @Injectable({ providedIn: 'root' })
@@ -30,6 +30,6 @@ export class ThemeService {
   private apply(theme: Theme): void {
     if (typeof document === 'undefined') return;
     document.documentElement.dataset['theme'] = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'escuro' ? '#070405' : '#1a0a0f');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'escuro' ? '#06040c' : '#0e0a1c');
   }
 }

@@ -1,4 +1,6 @@
 import { PageColorDirective } from './shared/page-color.directive';
+import { RevealDirective } from './shared/reveal.directive';
+import { StarfieldComponent } from './shared/starfield/starfield.component';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -56,6 +58,8 @@ import { SpicePipe, StarsPipe } from './shared/stars.pipe';
         TranslatePipe,
         PluralPipe,
         PageColorDirective,
+        RevealDirective,
+        StarfieldComponent,
     ],
     bootstrap: [AppComponent], imports: [BrowserModule, ReactiveFormsModule, AppRoutingModule], providers: [
         // O app atualiza a tela via zone.js (o padrão do Angular 21+ é sem zone)
