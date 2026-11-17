@@ -285,20 +285,23 @@ textarea {
 .reveal {
   opacity: 0;
   transform: translateY(48px) scale(0.97);
-  filter: blur(4px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s ease;
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .reveal.revealed {
   opacity: 1;
   transform: none;
-  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
     transform: none;
-    filter: none;
   }
+}
+
+/* Na home o fundo é animado: desfocar atrás da barra a cada quadro é caro, então ela fica quase opaca */
+body.starry app-nav-bar .nav {
+  backdrop-filter: none;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
 }

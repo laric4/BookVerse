@@ -3,18 +3,29 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, 
 interface Star {
   x: number;
   y: number;
-  r: number;
+  /** Tamanho desenhado (px CSS), já incluindo o brilho em volta */
+  size: number;
   /** Fase e velocidade do "pisca" */
   phase: number;
   speed: number;
   /** Camada de profundidade: estrelas mais próximas andam mais rápido */
   depth: number;
-  hue: number;
+  sprite: number;
 }
+
+/** ~30 quadros por segundo bastam para estrelas lentas e gastam metade da CPU/GPU */
+const FRAME_MS = 1000 / 30;
+/** Área (px²) por estrela: quanto maior, menos estrelas */
+const AREA_PER_STAR = 3200;
+const MAX_STARS = 700;
+/** Cores das estrelas: lilás (maioria), rosada e azulada */
+const HUES = [270, 320, 220];
 
 /**
  * Céu estrelado animado, fixo atrás do conteúdo.
- * As nuvens de nebulosa são CSS; as estrelas são desenhadas num canvas (piscam e andam devagar).
+ * As nuvens de nebulosa são CSS (só transform, que roda na GPU); as estrelas vão num canvas.
+ * Para ficar leve: cada estrela é uma imagem pronta (sprite) copiada com drawImage, sem criar
+ * gradientes por quadro; a animação roda a ~30 fps e para quando a aba fica oculta.
  */
 @Component({
   selector: 'app-starfield',
@@ -32,67 +43,112 @@ interface Star {
 export class StarfieldComponent implements AfterViewInit, OnDestroy {
   @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
+  private ctx: CanvasRenderingContext2D | null = null;
+  private sprites: HTMLCanvasElement[] = [];
   private stars: Star[] = [];
   private frame = 0;
+  private last = 0;
   private width = 0;
   private height = 0;
   private dpr = 1;
   private reduced = false;
-  private readonly onResize = () => this.resize();
+  private resizeTimer = 0;
+
+  private readonly onResize = () => {
+    // Espera o redimensionamento terminar antes de recriar as estrelas
+    clearTimeout(this.resizeTimer);
+    this.resizeTimer = window.setTimeout(() => this.resize(), 150);
+  };
+
+  private readonly onVisibility = () => {
+    cancelAnimationFrame(this.frame);
+    if (!document.hidden && !this.reduced) this.start();
+  };
 
   constructor(private zone: NgZone) {}
 
   ngAfterViewInit(): void {
     if (typeof window === 'undefined') return;
     this.reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    this.ctx = this.canvasRef.nativeElement.getContext('2d');
+    document.body.classList.add('starry');
+    this.sprites = HUES.map((hue) => this.makeSprite(hue));
     this.resize();
     window.addEventListener('resize', this.onResize);
-    // Fora da zona do Angular: o loop de animação não dispara detecção de mudanças
-    this.zone.runOutsideAngular(() => {
-      if (this.reduced) this.draw(0);
-      else this.frame = requestAnimationFrame((t) => this.loop(t));
-    });
+    document.addEventListener('visibilitychange', this.onVisibility);
+    if (!this.reduced) this.start();
   }
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
-    if (typeof window !== 'undefined') window.removeEventListener('resize', this.onResize);
+    clearTimeout(this.resizeTimer);
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    document.body.classList.remove('starry');
+  }
+
+  /** Fora da zona do Angular: o loop não dispara detecção de mudanças */
+  private start(): void {
+    this.zone.runOutsideAngular(() => {
+      this.frame = requestAnimationFrame((t) => this.loop(t));
+    });
+  }
+
+  private loop(time: number): void {
+    this.frame = requestAnimationFrame((t) => this.loop(t));
+    if (time - this.last < FRAME_MS) return;
+    this.last = time;
+    this.draw(time);
+  }
+
+  /** Estrela com brilho, desenhada uma vez e reaproveitada em todos os quadros */
+  private makeSprite(hue: number): HTMLCanvasElement {
+    const size = 32;
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d')!;
+    const h = size / 2;
+    const grad = g.createRadialGradient(h, h, 0, h, h, h);
+    grad.addColorStop(0, `hsla(${hue}, 80%, 97%, 1)`);
+    grad.addColorStop(0.12, `hsla(${hue}, 85%, 90%, 0.95)`);
+    grad.addColorStop(0.3, `hsla(${hue}, 90%, 80%, 0.25)`);
+    grad.addColorStop(1, `hsla(${hue}, 90%, 75%, 0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
   }
 
   private resize(): void {
     const canvas = this.canvasRef.nativeElement;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Estrelas são pontinhos: 1.5x já fica nítido e evita um canvas enorme em telas retina
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    canvas.width = this.width * this.dpr;
-    canvas.height = this.height * this.dpr;
+    canvas.width = Math.round(this.width * this.dpr);
+    canvas.height = Math.round(this.height * this.dpr);
     canvas.style.width = `${this.width}px`;
     canvas.style.height = `${this.height}px`;
 
-    const count = Math.round((this.width * this.height) / 2600);
+    const count = Math.min(MAX_STARS, Math.round((this.width * this.height) / AREA_PER_STAR));
     this.stars = Array.from({ length: count }, () => {
       const depth = Math.random();
+      const r = Math.random();
       return {
         x: Math.random() * this.width,
         y: Math.random() * this.height,
-        r: 0.3 + depth * depth * 1.5,
+        size: 3 + depth * depth * 9,
         phase: Math.random() * Math.PI * 2,
         speed: 0.6 + Math.random() * 2,
         depth,
-        // Maioria branca/lilás, algumas rosadas ou azuladas
-        hue: Math.random() < 0.7 ? 270 : Math.random() < 0.5 ? 320 : 220,
+        sprite: r < 0.7 ? 0 : r < 0.85 ? 1 : 2,
       };
     });
-    if (this.reduced) this.draw(0);
-  }
-
-  private loop(time: number): void {
-    this.draw(time);
-    this.frame = requestAnimationFrame((t) => this.loop(t));
+    this.draw(this.last);
   }
 
   private draw(time: number): void {
-    const ctx = this.canvasRef.nativeElement.getContext('2d');
+    const ctx = this.ctx;
     if (!ctx) return;
     const t = time / 1000;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -104,23 +160,9 @@ export class StarfieldComponent implements AfterViewInit, OnDestroy {
       const x = (((s.x - drift) % this.width) + this.width) % this.width;
       const y = (((s.y - drift * 0.25) % this.height) + this.height) % this.height;
       const twinkle = this.reduced ? 0.8 : 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
-      const alpha = (0.35 + s.depth * 0.65) * twinkle;
-
-      ctx.beginPath();
-      ctx.fillStyle = `hsla(${s.hue}, 80%, 92%, ${alpha})`;
-      ctx.arc(x, y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Estrelas maiores ganham um brilho em volta
-      if (s.r > 1.3) {
-        const glow = ctx.createRadialGradient(x, y, 0, x, y, s.r * 5);
-        glow.addColorStop(0, `hsla(${s.hue}, 90%, 85%, ${alpha * 0.45})`);
-        glow.addColorStop(1, 'hsla(270, 90%, 80%, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(x, y, s.r * 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.globalAlpha = (0.35 + s.depth * 0.65) * twinkle;
+      ctx.drawImage(this.sprites[s.sprite], x - s.size / 2, y - s.size / 2, s.size, s.size);
     }
+    ctx.globalAlpha = 1;
   }
 }
