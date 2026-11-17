@@ -1,0 +1,353 @@
+/* ---------- estante escura (só na home) ---------- */
+
+/*
+ * Cada livro tem largura fixa, então a altura de cada prateleira é conhecida e as tábuas
+ * são desenhadas no fundo com um gradiente que se repete a cada "fileira" de livros.
+ */
+.shelf {
+  --book-w: 118px;
+  --book-h: calc(var(--book-w) * 1.5);
+  --gap-y: 46px;
+  --period: calc(var(--book-h) + var(--gap-y));
+
+  /* contexto próprio: a sombra dos livros (z-index -1) fica sobre o fundo da estante */
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--book-w));
+  justify-content: center;
+  column-gap: 1.6rem;
+  row-gap: var(--gap-y);
+  /* topo menor que (gap - tábua) para não aparecer pedaço de tábua acima da 1ª fileira */
+  padding: 22px 1.75rem calc(var(--gap-y) - 6px);
+  border-radius: 10px;
+  border: 1px solid #241a38;
+  background:
+    /* tábuas */
+    linear-gradient(
+        to bottom,
+        transparent 0 var(--book-h),
+        #4b3672 var(--book-h) calc(var(--book-h) + 2px),
+        #2c1f46 calc(var(--book-h) + 2px) calc(var(--book-h) + 12px),
+        #150e25 calc(var(--book-h) + 12px) calc(var(--book-h) + 18px),
+        rgba(0, 0, 0, 0.5) calc(var(--book-h) + 18px),
+        transparent calc(var(--book-h) + 30px)
+      )
+      0 0 / 100% var(--period) repeat content-box border-box,
+    /* luz roxa vinda de cima */
+    radial-gradient(ellipse at 50% -10%, rgba(150, 100, 240, 0.18), transparent 60%),
+    /* fundo do móvel */
+    linear-gradient(180deg, #120c21, #0a0714);
+  box-shadow:
+    inset 0 0 0 10px #160f27,
+    inset 0 0 0 11px #2a1f40,
+    inset 0 24px 40px rgba(0, 0, 0, 0.6),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.shelf-wrap > .notice {
+  margin-bottom: 1rem;
+}
+
+.slot {
+  position: relative;
+  width: var(--book-w);
+  height: var(--book-h);
+}
+
+/* Na estante só a capa: nota e curtida ficam para a página do livro */
+.slot ::ng-deep .activity {
+  display: none;
+}
+
+/* Sombrinha onde o livro encosta na tábua */
+.slot::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -3px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  filter: blur(3px);
+  z-index: -1;
+}
+
+/* Os livros só entram quando a estante aparece na tela, um depois do outro */
+.reveal:not(.revealed) .slot {
+  opacity: 0;
+}
+
+.revealed .slot {
+  animation: place-book 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  animation-delay: calc(min(var(--i, 0), 16) * 55ms + 200ms);
+}
+
+@keyframes place-book {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) rotate(-5deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) rotate(0.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .shelf {
+    --book-w: 92px;
+    --gap-y: 40px;
+    column-gap: 0.8rem;
+    padding: 18px 0.9rem calc(var(--gap-y) - 6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal:not(.revealed) .slot {
+    opacity: 1;
+  }
+}
+
+/* ---------- enfeites que completam a última prateleira ---------- */
+
+.decor {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 8px;
+}
+
+.sp {
+  width: 17%;
+  border-radius: 2px 2px 1px 1px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%, rgba(0, 0, 0, 0.3)),
+    var(--c);
+  /* faixas douradas na lombada */
+  box-shadow:
+    inset 0 14px 0 -11px rgba(230, 179, 90, 0.55),
+    inset 0 -14px 0 -11px rgba(230, 179, 90, 0.55);
+}
+
+.sp:nth-child(1) { --c: #4b2a85; height: 86%; }
+.sp:nth-child(2) { --c: #7a3b6e; height: 74%; }
+.sp:nth-child(3) { --c: #2d3f73; height: 92%; }
+.sp:nth-child(4) { --c: #5c2f4f; height: 80%; }
+.sp:nth-child(5) { --c: #3d2a5c; height: 68%; }
+
+.obj {
+  display: none;
+}
+
+/* 1: pilha de livros deitados com uma vela em cima */
+.decor[data-v='candle'] {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.decor[data-v='candle'] .sp {
+  height: 15px;
+  box-shadow: inset 14px 0 0 -11px rgba(230, 179, 90, 0.5);
+}
+
+.decor[data-v='candle'] .sp:nth-child(1) { width: 78%; }
+.decor[data-v='candle'] .sp:nth-child(2) { width: 88%; }
+.decor[data-v='candle'] .sp:nth-child(3) { width: 94%; }
+.decor[data-v='candle'] .sp:nth-child(n + 4) { display: none; }
+
+.decor[data-v='candle'] .obj {
+  display: block;
+  order: -1;
+  position: relative;
+  width: 14px;
+  height: 34px;
+  margin-bottom: 1px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, #d9cbb5, #f3ead9 45%, #c9b99f);
+}
+
+/* chama */
+.decor[data-v='candle'] .obj::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 8px;
+  height: 14px;
+  margin-left: -4px;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 70%, #fff6d0, #ffc163 45%, rgba(255, 120, 60, 0) 75%);
+  box-shadow: 0 0 18px 6px rgba(255, 190, 100, 0.35);
+  transform-origin: 50% 100%;
+  animation: flicker 2.4s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  25% { transform: scale(0.92, 1.06) rotate(-3deg); }
+  50% { transform: scale(1.05, 0.95) rotate(2deg); }
+  75% { transform: scale(0.97, 1.04) rotate(-1deg); }
+}
+
+/* 2: três livros em pé e um inclinado */
+.decor[data-v='leaning'] .sp:nth-child(4) {
+  height: 84%;
+  margin-left: 10px;
+  transform: rotate(-14deg);
+  transform-origin: bottom left;
+}
+
+.decor[data-v='leaning'] .sp:nth-child(5) { display: none; }
+
+/* 3: globo de cristal com brilho roxo e dois livros */
+.decor[data-v='orb'] .sp:nth-child(n + 3) { display: none; }
+
+.decor[data-v='orb'] .obj {
+  display: block;
+  position: relative;
+  width: 52%;
+  aspect-ratio: 1;
+  margin: 0 0 12px 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), rgba(198, 164, 255, 0.35) 25%, rgba(110, 60, 200, 0.55) 60%, rgba(40, 20, 80, 0.8));
+  box-shadow: 0 0 24px rgba(160, 110, 255, 0.45), inset 0 -6px 12px rgba(0, 0, 0, 0.35);
+  animation: orb 4s ease-in-out infinite;
+}
+
+/* base do globo */
+.decor[data-v='orb'] .obj::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: calc(100% - 3px);
+  height: 14px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, #8a6a3a, #4a361b);
+}
+
+@keyframes orb {
+  50% { box-shadow: 0 0 34px rgba(190, 140, 255, 0.7), inset 0 -6px 12px rgba(0, 0, 0, 0.35); }
+}
+
+/* ---------- enfeites inspirados numa estante de verdade ---------- */
+
+.decor[data-v='bust'],
+.decor[data-v='clock'],
+.decor[data-v='figurine'] {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1px;
+}
+
+.art {
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.bust {
+  width: 78%;
+  margin-bottom: 1px;
+}
+
+.clock {
+  width: 76%;
+  margin-bottom: 2px;
+}
+
+.figurine {
+  width: 30%;
+  margin-bottom: 1px;
+}
+
+.rose {
+  width: 26%;
+  margin-left: 4px;
+}
+
+.apple {
+  width: 34%;
+  margin-left: 2px;
+}
+
+/* Livro deitado com o título na lombada */
+.lay {
+  display: block;
+  flex: none;
+  width: var(--w, 100%);
+  height: 15px;
+  padding: 0 6px;
+  border-radius: 1px 2px 2px 1px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 40%, rgba(0, 0, 0, 0.3)),
+    var(--c);
+  color: var(--t, #f1e6cf);
+  font-family: var(--font-serif);
+  font-size: 7.5px;
+  font-weight: 700;
+  line-height: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  box-shadow: inset 4px 0 0 -2px rgba(230, 179, 90, 0.45);
+}
+
+/* Ponteiros do relógio giram em tempo real */
+.hand {
+  stroke: #3a2c22;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 30px 30px;
+  animation: tick linear infinite;
+}
+
+.hand.hour {
+  stroke-width: 2.4;
+  animation-duration: 43200s;
+}
+
+.hand.minute {
+  stroke-width: 1.6;
+  animation-duration: 3600s;
+}
+
+@keyframes tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Na rosa e na maçã os livros em pé são só dois ou três */
+.decor[data-v='rose'],
+.decor[data-v='apple'] {
+  justify-content: center;
+}
+
+.decor[data-v='rose'] .sp {
+  width: 20%;
+}
+
+.decor[data-v='apple'] .sp:nth-child(3) {
+  height: 62%;
+}
+
+@media (max-width: 600px) {
+  .lay {
+    height: 12px;
+    line-height: 12px;
+    font-size: 6px;
+    padding: 0 3px;
+  }
+}

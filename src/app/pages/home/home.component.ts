@@ -40,7 +40,7 @@ function interleave(lists: Book[][]): Book[] {
 @Component({
     selector: 'app-home',
     templateUrl: './home.component.html',
-    styleUrls: ['./home.component.css'],
+    styleUrls: ['./home.component.css', './home-shelf.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
@@ -89,6 +89,16 @@ export class HomeComponent {
   readonly lang$ = this.i18n.lang$;
   readonly funFacts = FUN_FACTS;
   readonly adaptations = ADAPTATIONS;
+
+  /** Enfeites da estante, na ordem em que aparecem (os mais bonitos primeiro) */
+  readonly decorKinds = ['bust', 'clock', 'figurine', 'rose', 'candle', 'apple', 'orb', 'leaning', 'spines'];
+
+  /** O relógio da estante começa na hora atual (atraso negativo adianta a animação dos ponteiros) */
+  readonly clock = (() => {
+    const now = new Date();
+    const sec = now.getMinutes() * 60 + now.getSeconds();
+    return { minute: -sec, hour: -((now.getHours() % 12) * 3600 + sec) };
+  })();
 
   constructor(
     private openLibrary: OpenLibraryService,
