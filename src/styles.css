@@ -1,22 +1,24 @@
 :root {
-  /* Paleta vinho / bordô */
-  --bg: #1a0a0f;
-  --surface: #241016;
-  --surface-2: #2f141c;
-  --surface-3: #4a2230;
-  --border: #3e1b26;
-  --text: #f5e9e4;
-  --muted: #c4a1a8;
-  --accent: #a3243f; /* bordô: botões e destaques */
-  --accent-soft: #e0718a; /* rosado: links e hovers sobre fundo escuro */
+  /* Paleta roxa / galáxia */
+  --bg: #0e0a1c;
+  --surface: #181130;
+  --surface-2: #21173d;
+  --surface-3: #33245a;
+  --border: #2d2150;
+  --text: #f1ecfb;
+  --muted: #ab9fcc;
+  --accent: #7f4bd6; /* violeta: botões e destaques */
+  --accent-soft: #c6a4ff; /* lilás: links e hovers sobre fundo escuro */
   --star: #e6b35a; /* dourado: estrelas e notas */
   --green: #7fd39a;
   --blue: #8fbfef;
-  --heart: #ff7a90;
-  --glow: #2c0f18; /* brilho no topo da página */
-  --nav-bg: rgba(26, 10, 15, 0.92);
-  --overlay: rgba(26, 10, 15, 0.88);
-  --input-focus: #5a2a38;
+  --heart: #ff7aa8;
+  --glow: #2a1652; /* brilho no topo da página */
+  --nav-bg: rgba(14, 10, 28, 0.86);
+  --overlay: rgba(14, 10, 28, 0.88);
+  --input-focus: #40306b;
+  --cover-from: #4b2a85; /* capa sem imagem */
+  --cover-to: #160f2b;
 
   --font-script: 'Great Vibes', 'Brush Script MT', cursive;
   --font-serif: 'Libre Baskerville', Georgia, serif;
@@ -26,27 +28,29 @@
   color-scheme: dark;
 }
 
-/* Modo "mais escuro": quase preto, com o bordô só nos detalhes */
+/* Modo "mais escuro": quase preto, com o roxo só nos detalhes */
 :root[data-theme='escuro'] {
-  --bg: #070405;
-  --surface: #110a0c;
-  --surface-2: #181012;
-  --surface-3: #2a1a1f;
-  --border: #22161a;
-  --text: #ecdfdb;
-  --muted: #a8908f;
-  --accent: #8e1f37;
-  --accent-soft: #d9667f;
-  --glow: #160609;
-  --nav-bg: rgba(7, 4, 5, 0.94);
-  --overlay: rgba(7, 4, 5, 0.88);
-  --input-focus: #3a242b;
+  --bg: #06040c;
+  --surface: #0e0a18;
+  --surface-2: #151020;
+  --surface-3: #251c3a;
+  --border: #1d162c;
+  --text: #e8e2f4;
+  --muted: #988dae;
+  --accent: #6738b8;
+  --accent-soft: #b48ff0;
+  --glow: #120a26;
+  --nav-bg: rgba(6, 4, 12, 0.92);
+  --overlay: rgba(6, 4, 12, 0.88);
+  --input-focus: #2e2346;
+  --cover-from: #34205c;
+  --cover-to: #0c0816;
 }
 
 /* Fundo na cor escolhida pela pessoa, só enquanto o perfil está aberto (ver PageColorDirective) */
 body.page-colored {
-  --bg: color-mix(in srgb, var(--page-color) 24%, #0a0507);
-  --glow: color-mix(in srgb, var(--page-color) 45%, #0a0507);
+  --bg: color-mix(in srgb, var(--page-color) 24%, #07050d);
+  --glow: color-mix(in srgb, var(--page-color) 45%, #07050d);
   --nav-bg: color-mix(in srgb, var(--bg) 92%, transparent);
   --overlay: color-mix(in srgb, var(--bg) 88%, transparent);
   --border: color-mix(in srgb, var(--page-color) 24%, var(--bg));
@@ -273,5 +277,28 @@ textarea {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---------- surgir ao rolar (ver RevealDirective) ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(48px) scale(0.97);
+  filter: blur(4px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s ease;
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }

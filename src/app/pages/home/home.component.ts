@@ -5,6 +5,9 @@ import { LibraryService } from '../../services/library.service';
 import { OpenLibraryService } from '../../services/open-library.service';
 import { SocialService } from '../../services/social.service';
 import { loadJson, saveJson } from '../../services/storage';
+import { SupabaseService } from '../../services/supabase.service';
+import { I18nService } from '../../i18n/i18n.service';
+import { ADAPTATIONS, FUN_FACTS } from './fun-facts';
 import { BOOK_THEMES, DEFAULT_THEMES } from './themes';
 
 const THEMES_KEY = 'marcador:temas:v1';
@@ -81,10 +84,18 @@ export class HomeComponent {
 
   readonly placeholders = Array.from({ length: 12 });
 
+  /** A meta de leitura só aparece para quem está logado */
+  readonly loggedIn$ = this.supabase.user$.pipe(map((u) => !!u));
+  readonly lang$ = this.i18n.lang$;
+  readonly funFacts = FUN_FACTS;
+  readonly adaptations = ADAPTATIONS;
+
   constructor(
     private openLibrary: OpenLibraryService,
     private library: LibraryService,
     private social: SocialService,
+    private supabase: SupabaseService,
+    private i18n: I18nService,
   ) {}
 
   toggleTheme(id: string): void {
