@@ -11,6 +11,7 @@ import { ProfileService } from '../../services/profile.service';
 import { decodeProfile } from '../../services/share-codec';
 import { SocialService } from '../../services/social.service';
 import { SupabaseService } from '../../services/supabase.service';
+import { ConfirmService } from '../../shared/confirm-dialog/confirm.service';
 
 interface FriendView {
   loading: boolean;
@@ -78,6 +79,9 @@ export class FriendComponent {
           })),
         );
 
+  /** Só quem está logado pode seguir */
+  readonly loggedIn$ = this.cloud.user$.pipe(map((u) => !!u));
+
   /** Foto do feed aberta em tamanho grande */
   openPost: Post | null = null;
 
@@ -137,15 +141,27 @@ export class FriendComponent {
     private myProfile: ProfileService,
     private i18n: I18nService,
     private cloud: SupabaseService,
+    private confirm: ConfirmService,
   ) {}
 
   follow(profile: SharedProfile): void {
+    if (!this.cloud.user$.value) {
+      this.router.navigate(['/entrar']);
+      return;
+    }
     this.social.follow(profile);
     if (this.preview) this.router.navigate(['/amigos', profile.id]);
   }
 
-  unfollow(profile: SharedProfile): void {
-    if (!confirm(this.i18n.t('friend.confirmUnfollow', { name: profile.name }))) return;
+  async unfollow(profile: SharedProfile): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: this.i18n.t('friend.confirmUnfollow', { name: profile.name }),
+      message: this.i18n.t('friend.unfollowMsg'),
+      confirmText: this.i18n.t('friend.unfollow'),
+      cancelText: this.i18n.t('common.cancel'),
+      danger: true,
+    });
+    if (!ok) return;
     this.social.unfollow(profile.id);
     if (!this.preview) this.router.navigate(['/amigos']);
   }

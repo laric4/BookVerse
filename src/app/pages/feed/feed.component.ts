@@ -5,6 +5,7 @@ import { initials } from '../../models/social.model';
 import { FeedService } from '../../services/feed.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { fitImage } from '../../shared/image';
+import { ConfirmService } from '../../shared/confirm-dialog/confirm.service';
 
 type Tab = 'todos' | 'seguindo';
 
@@ -43,6 +44,7 @@ export class FeedComponent {
     readonly cloud: SupabaseService,
     private feed: FeedService,
     private i18n: I18nService,
+    private confirm: ConfirmService,
   ) {
     void this.reload();
   }
@@ -135,7 +137,13 @@ export class FeedComponent {
   }
 
   async remove(post: Post): Promise<void> {
-    if (!confirm(this.i18n.t('feed.confirmDelete'))) return;
+    const ok = await this.confirm.ask({
+      title: this.i18n.t('feed.confirmDelete'),
+      confirmText: this.i18n.t('feed.delete'),
+      cancelText: this.i18n.t('common.cancel'),
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await this.feed.remove(post);
       this.posts = this.posts.filter((p) => p.id !== post.id);
@@ -146,7 +154,14 @@ export class FeedComponent {
   }
 
   async report(post: Post): Promise<void> {
-    if (!confirm(this.i18n.t('feed.confirmReport'))) return;
+    const ok = await this.confirm.ask({
+      title: this.i18n.t('feed.report'),
+      message: this.i18n.t('feed.confirmReport'),
+      confirmText: this.i18n.t('feed.report'),
+      cancelText: this.i18n.t('common.cancel'),
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await this.feed.report(post);
       this.reported.add(post.id);
