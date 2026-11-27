@@ -5,7 +5,6 @@ Bookverse é um diário de leituras inspirado no Letterboxd, só que para livros
 - **busca livros** no acervo da [Open Library](https://openlibrary.org);
 - marca cada livro como **Quero ler**, **Lendo** ou **Lido**;
 - dá **nota de 0,5 a 5 estrelas**, **curte** e escreve **resenha**;
-- indica, se quiser, o **nível de picante 🌶️** do livro (de 1 a 5);
 - acompanha uma **estante** com estatísticas e um **diário** organizado por mês;
 - monta **listas personalizadas**, inclusive em formato de ranking;
 - define uma **meta anual de leitura** e vê se está no ritmo;
@@ -13,29 +12,6 @@ Bookverse é um diário de leituras inspirado no Letterboxd, só que para livros
 - usa o site em **português ou inglês**.
 
 O site não tem servidor nem banco de dados. Tudo o que você registra fica salvo no próprio navegador (`localStorage`).
-
----
-
-## Como rodar
-
-Pré-requisito: [Node.js](https://nodejs.org) (versão 18 ou mais recente).
-
-```bash
-npm install     # instala as dependências (só na primeira vez)
-npm start       # sobe o servidor de desenvolvimento
-```
-
-Depois abra **http://localhost:4200**.
-
-> **Por que `npm start` e não `ng serve`?** O comando `ng` só existe se o Angular CLI estiver instalado globalmente. O `npm start` usa o CLI que já vem dentro do projeto, então funciona sem instalar nada a mais. Se preferir, `npx ng serve` faz o mesmo.
-
-Outros comandos:
-
-| Comando | O que faz |
-|---|---|
-| `npm run build` | Gera a versão de produção em `dist/` |
-| `npm test` | Roda os testes unitários (Karma + Jasmine, no Chrome) |
-| `npx ng test --watch=false --browsers=ChromeHeadless` | Roda os testes uma vez, sem abrir janela |
 
 ---
 
@@ -60,13 +36,6 @@ Outros comandos:
 ### Visão geral
 
 Feito com **Angular 16**, no formato tradicional de `NgModule`, e **RxJS**. Os dados de cada parte do app ficam num *service*, que guarda o estado num `BehaviorSubject` e grava cada mudança no `localStorage`. As páginas não guardam cópia dos dados: elas assinam os observables dos services com o pipe `async`. Assim, quando você dá uma nota na página do livro, a estante, o diário e os cards atualizam sozinhos.
-
-```
-Open Library (API pública) ──► OpenLibraryService ──┐
-                                                    ├──► páginas (components) ──► templates
-localStorage ◄──► LibraryService / ListsService ────┘
-                  ProfileService / SocialService
-```
 
 ### Estrutura de pastas
 
@@ -108,17 +77,6 @@ As regras ficam no `LibraryService` e seguem a lógica do Letterboxd:
 - Ao sair do status "Lido", a data de leitura é apagada.
 - Um livro sem nenhuma informação (sem status, nota, curtida, pimenta nem resenha) sai da estante automaticamente.
 
-### Amigos sem servidor
-
-Como não existe banco de dados, o perfil viaja **dentro do próprio link**:
-
-1. Em **Amigos → Gerar meu link**, seus livros, notas, pimentas e resenhas são convertidos num JSON compacto.
-2. Esse JSON é comprimido com gzip (`CompressionStream`, nativo do navegador) e convertido em base64url.
-3. O resultado vai depois do `#` no endereço (`/convite#...`). Navegadores não enviam essa parte da URL a servidor nenhum.
-4. Quem abre o link vê seu perfil e pode **segui-lo**. Seguir guarda uma cópia do perfil no navegador da pessoa.
-
-**Limitação:** a cópia não se atualiza sozinha. Para seu amigo ver suas leituras novas, gere e mande um link novo; ao abrir, ele verá o botão "Atualizar". As curtidas em resenhas também ficam só no navegador de quem curtiu.
-
 ### Tradução (português / inglês)
 
 A tradução acontece em tempo de execução, sem recarregar a página:
@@ -136,40 +94,3 @@ A tradução acontece em tempo de execução, sem recarregar a página:
 - Os títulos das abas do navegador também são chaves de tradução, resolvidas pelo `I18nTitleStrategy`.
 
 Para **mudar uma frase**, edite o `dictionary.ts`. Para **adicionar um idioma**, crie um novo bloco nesse arquivo com as mesmas chaves e acrescente o idioma no tipo `Lang` e no botão da `nav-bar`.
-
-### Tema (cores)
-
-As cores ficam como variáveis no topo de `src/styles.css`:
-
-| Variável | Uso |
-|---|---|
-| `--bg`, `--surface`, `--surface-2`, `--surface-3`, `--border` | Fundos e bordas em tons de vinho |
-| `--text`, `--muted` | Texto principal e secundário |
-| `--accent` | Bordô dos botões e destaques |
-| `--accent-soft` | Rosado para links e textos em destaque (lê melhor sobre fundo escuro) |
-| `--star` | Dourado das estrelas |
-| `--green`, `--blue`, `--heart` | Status "Lido", status "Lendo" e curtidas |
-
-Trocar esses valores muda o visual do site inteiro.
-
-### Backup
-
-Os dados ficam só no navegador onde você os registrou: limpar os dados do site ou trocar de computador apaga tudo. Para não perder nada, use **Estante → Exportar estante**. O arquivo `.json` inclui livros, listas, perfil, amigos e curtidas. Para restaurar, use **Importar backup**: ele mescla com o que já existe em vez de apagar.
-
----
-
-## Testes
-
-Os testes ficam ao lado do código (`*.spec.ts`) e cobrem principalmente as regras de negócio:
-
-- `library.service.spec.ts`: regras da estante (nota marca como lido, pimenta é opcional, limpeza automática…);
-- `lists.service.spec.ts`: criar, reordenar e remover em listas;
-- `share-codec.spec.ts`: o link de perfil ida e volta, e a rejeição de links corrompidos;
-- `i18n.service.spec.ts`: troca de idioma, plurais e se os dois idiomas têm as mesmas chaves;
-- `stars.pipe.spec.ts` e `app.component.spec.ts`.
-
----
-
-## Créditos
-
-Dados e capas dos livros: [Open Library](https://openlibrary.org), um projeto do Internet Archive. A API é pública e não precisa de chave.
