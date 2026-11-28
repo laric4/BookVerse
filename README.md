@@ -10,12 +10,7 @@ Por isso, o site pode mudar bastante de uma hora para outra, ter coisas incomple
 
 - buscar livros e marcar como **Quero ler**, **Lendo** ou **Lido**;
 - dar nota, curtir e escrever resenhas;
-- indicar o **nível de picante 🌶️** de um livro;
 - montar uma **estante**, um **diário** de leituras e **listas** personalizadas;
 - definir uma **meta anual de leitura**;
 - seguir amigos e acompanhar o que eles andam lendo;
 - usar o site em **português ou inglês**.
-
-## Créditos
-
-Dados e capas dos livros: [Open Library](https://openlibrary.org), um projeto do Internet Archive.
